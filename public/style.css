@@ -318,6 +318,15 @@ body {
 .break-all {
   word-break: break-all;
 }
+.whitespace-nowrap {
+  white-space: nowrap !important;
+}
+
+/* 화폐 단위 및 금액 줄바꿈 금지 전용 클래스 */
+.money-text, .amount-text, [data-money] {
+  white-space: nowrap !important;
+  word-break: keep-all;
+}
 
 /* 터치 가로스크롤 부드럽게 */
 .overflow-x-auto {
@@ -326,8 +335,18 @@ body {
 
 /* 모바일 카드 텍스트 여백 및 가독성 향상 */
 @media (max-width: 640px) {
+  .gov-section-title {
+    font-size: 0.95rem !important;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    line-height: 1.35;
+  }
   .gov-card {
-    border-radius: 4px;
+    padding: 0.875rem 0.875rem !important;
+    border-radius: 6px;
+  }
+  .krds-table th, .krds-table td {
+    padding: 0.5rem 0.5rem !important;
   }
 }
 
@@ -354,4 +373,27 @@ button, select, input {
 
 .modal-open > div {
   transform: translateY(0) !important;
+}
+
+/* 공고단계 및 계약방식 필터 칩 */
+.filter-stage-chip, .filter-contract-chip {
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+  border: 1px solid var(--krds-gray-300);
+  background-color: #fff;
+  color: var(--krds-gray-700);
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.filter-stage-chip:hover, .filter-contract-chip:hover {
+  background-color: #f8f9fa;
+  border-color: #ced4da;
+}
+
+.filter-stage-chip.active, .filter-contract-chip.active {
+  background-color: var(--krds-primary) !important;
+  color: #fff !important;
+  border-color: var(--krds-primary) !important;
+  font-weight: 700 !important;
 }

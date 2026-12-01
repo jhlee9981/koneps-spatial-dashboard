@@ -27,13 +27,80 @@ if (fs.existsSync(envFile)) {
 }
 
 const { calculateAnalytics } = require('./src/analytics');
-const { fetchKonepsBids, fetchBidAttachments, fetchBidJointContract, fetchBidIncentiveRegion, DEFAULT_SERVICE_KEY } = require('./src/konepsClient');
+const { fetchKonepsBids, fetchBidAttachments, fetchBidJointContract, fetchBidIncentiveRegion, enrichBidsWithQualifications, isValidKeywordMatch, DEFAULT_SERVICE_KEY, DEFAULT_SEARCH_KEYWORDS } = require('./src/konepsClient');
 const { loadLiveBids, saveLiveBids, findCrossMatch } = require('./src/liveBidsManager');
+const { COMPANY_PROFILE, COMPANY_LICENSES, COMPANY_DIRECT_PRODUCTS, evaluateCompanyEligibility } = require('./src/companyEligibility');
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data', 'projects.json');
 const RECURRING_FILE = path.join(__dirname, 'data', 'recurring_projects.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+
+// 당사 등록 면허 및 직접생산증명서 매칭 함수 (출처: 업등록 및 코드_261125.xlsx)
+function matchLicenses(p) {
+  if (!p) return [];
+  const text = ((p.bidNtceNm || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase();
+  const licenses = [];
+
+  // 1. 측량업 (5021, 5027, 5028, 5029, 5031)
+  if (/지하시설물|상하수도|배관|관망/.test(text)) {
+    licenses.push({ category: '측량업', code: '5031', name: '지하시설물측량업', fullName: '측량업(기타-지하시설물측량업)' });
+  }
+  if (/수치지도|지형도|수치지형도/.test(text)) {
+    licenses.push({ category: '측량업', code: '5029', name: '수치지도제작업', fullName: '측량업(기타-수치지도제작업)' });
+  }
+  if (/드론|항공|정사영상|도화|공간영상|수직/.test(text)) {
+    licenses.push({ category: '측량업', code: '5027', name: '공간영상도화업', fullName: '측량업(기타-공간영상도화업)' });
+  }
+  if (/영상처리|위성|센서|lidar|라이다|원격탐사/.test(text)) {
+    licenses.push({ category: '측량업', code: '5028', name: '영상처리업', fullName: '측량업(기타-영상처리업)' });
+  }
+  if (/측량|기준점|지적|현황측량/.test(text) && !licenses.some(l => l.category === '측량업')) {
+    licenses.push({ category: '측량업', code: '5021', name: '측지측량업', fullName: '측량업(측지측량업)' });
+  }
+
+  // 2. 직접생산확인 (8115169901, 8111159901)
+  if (/db|데이터|구축|현행화|갱신|공간정보|전산화|정비|속성|공간화/.test(text)) {
+    licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
+  }
+  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드|유지/.test(text)) {
+    licenses.push({ category: '직생', code: '8111159901', name: '정보시스템개발', fullName: '정보시스템개발서비스' });
+  }
+
+  // 3. SW사업자 (1468, 1426, 1469, 1470)
+  if (/소프트웨어|sw|개발|시스템|플랫폼|고도화|운영|유지/.test(text)) {
+    licenses.push({ category: 'SW', code: '1468', name: '컴퓨터관련서비스', fullName: '컴퓨터관련 서비스사업' });
+    licenses.push({ category: 'SW', code: '1426', name: '패키지SW개발', fullName: '패키지소프트웨어 개발·공급사업' });
+  }
+  if (/콘텐츠|3차원|3d|디지털트윈|메타버스|가상|실내공간|시뮬레이션/.test(text)) {
+    licenses.push({ category: 'SW', code: '1469', name: '디지털콘텐츠개발', fullName: '디지털콘텐츠 개발서비스사업' });
+  }
+  if (/데이터베이스|db|검색|조회|포털|데이터통합/.test(text)) {
+    licenses.push({ category: 'SW', code: '1470', name: 'DB제작·검색', fullName: '데이터베이스 제작 및 검색서비스사업' });
+  }
+
+  // 4. 학술연구용역 (1169)
+  if (/연구|기획|isp|타당성|컨설팅|평가|정책|전략|기본계획/.test(text)) {
+    licenses.push({ category: '학술연구', code: '1169', name: '학술·연구용역', fullName: '학술.연구용역' });
+  }
+
+  if (!licenses.some(l => l.category === '직생')) {
+    licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
+  }
+
+  return licenses;
+}
+
+function normalizeBid(b) {
+  if (!b) return b;
+  b.cntrctCnclsMthdNm = b.cntrctCnclsMthdNm || b.noticeType || '제한경쟁';
+  b.stageType = b.stageType || ((/사전|규격/.test(b.bidNtceNm)) ? '사전규격' : '본공고');
+  b.industryLimit = '공고서 참고';
+  b.directProductLimit = '공고서 참고';
+  delete b.matchedLicenses;
+  return b;
+}
 
 function loadProjects() {
   try {
@@ -74,37 +141,109 @@ function saveProjects(projects) {
 // 실시간 라이브 공고 캐시 & 실시간 API 수신기 (모듈 스코프)
 let cachedLiveBids = null;
 let lastLiveFetchTime = 0;
-const LIVE_CACHE_TTL_MS = 30 * 1000; // 30초 (페이지 접속/새로고침 시 실시간 호출 보장, 초 단위 광클 시 과도한 중복 호출 방지)
+const LIVE_CACHE_TTL_MS = 15 * 60 * 1000; // 15분 캐시 (Stale-While-Revalidate 패턴)
+let isFetchingRealtime = false;
+
+function filterValidLiveBids(bids) {
+  return (bids || []).filter(b => {
+    const title = b.bidNtceNm || '';
+    // 공간정보/도로대장/지하시설물이 포함되어 있으면 통과, GIS만 있는 경우 DGIST/GIST 등 영문 오매칭 제외
+    if (/공간정보|도로대장|지하시설물/.test(title)) return true;
+    if (isValidKeywordMatch(title, 'GIS')) return true;
+    return false;
+  });
+}
+
+function mergeLiveBidRecords(diskBids, freshBids) {
+  const map = new Map();
+  filterValidLiveBids(diskBids).forEach(b => map.set(b.bidNtceNo, b));
+  filterValidLiveBids(freshBids).forEach(b => {
+    const prev = map.get(b.bidNtceNo) || {};
+    const mergedKws = Array.from(new Set([...(prev.searchKeywords || []), ...(b.searchKeywords || [])]));
+    const merged = {
+      ...prev,
+      ...b,
+      searchKeywords: mergedKws
+    };
+    // 이미 조회 완료된 공식 입찰자격 정보 보존 (중복 호출 방지)
+    if (prev.qualificationFetched) {
+      merged.prtcptPsblRgns = prev.prtcptPsblRgns || [];
+      merged.regionLimitYn = prev.regionLimitYn || (merged.prtcptPsblRgns.length > 0 ? 'Y' : 'N');
+      merged.regionLimitLabel = prev.regionLimitLabel || (merged.prtcptPsblRgns.length > 0 ? '투찰제한' : '제한없음');
+      merged.licenseLimits = prev.licenseLimits || [];
+      merged.licenseLimitGroups = prev.licenseLimitGroups || {};
+      merged.qualificationFetched = true;
+      merged.qualificationFetchedAt = prev.qualificationFetchedAt;
+    }
+    map.set(b.bidNtceNo, merged);
+  });
+  return Array.from(map.values()).sort((a, b) => (b.bidNtceDt || '').localeCompare(a.bidNtceDt || ''));
+}
 
 async function getLiveBidsRealtime(force = false) {
+  if (!cachedLiveBids || cachedLiveBids.length === 0) {
+    cachedLiveBids = filterValidLiveBids(loadLiveBids());
+  }
+
   const isExpired = (Date.now() - lastLiveFetchTime) > LIVE_CACHE_TTL_MS;
-  if (!force && !isExpired && cachedLiveBids && cachedLiveBids.length > 0) {
+  const hasMissingQuals = cachedLiveBids.some(b => !b.qualificationFetched);
+
+  // 1. 캐시가 유효하고 강제 갱신이 아니며 자격 정보도 모두 채워진 경우 즉시 반환 (0ms)
+  if (!force && !isExpired && !hasMissingQuals && cachedLiveBids && cachedLiveBids.length > 0) {
     return cachedLiveBids;
   }
 
-  try {
-    console.log('🌐 조달청 02 OpenAPI 실시간 라이브 공고 직접 호출 중 (키워드: 공간정보)...');
-    const freshBids = await fetchKonepsBids({ keyword: '공간정보' });
-    if (freshBids && freshBids.length > 0) {
-      const diskBids = loadLiveBids();
-      const map = new Map();
-      diskBids.forEach(b => map.set(b.bidNtceNo, b));
-      freshBids.forEach(b => map.set(b.bidNtceNo, b));
-      const merged = Array.from(map.values());
+  // 2. 강제 갱신이 아니고 이미 캐시가 있는 경우: 즉시 캐시 반환 후 백그라운드 비동기 갱신 + 자격 보강
+  if (!force && cachedLiveBids && cachedLiveBids.length > 0) {
+    if (!isFetchingRealtime) {
+      isFetchingRealtime = true;
+      (async () => {
+        try {
+          let merged = cachedLiveBids;
+          if (isExpired) {
+            const freshBids = await fetchKonepsBids({ keywords: DEFAULT_SEARCH_KEYWORDS });
+            if (freshBids && freshBids.length > 0) {
+              merged = mergeLiveBidRecords(loadLiveBids(), freshBids);
+            }
+          }
+          await enrichBidsWithQualifications(merged, { concurrency: 3, delayMs: 350 });
+          saveLiveBids(merged);
+          cachedLiveBids = merged;
+          lastLiveFetchTime = Date.now();
+          console.log(`✅ [백그라운드 비동기] 조달청 OpenAPI 공고·입찰자격 갱신 완료: 누적 ${merged.length}건`);
+        } catch (err) {
+          console.error('백그라운드 OpenAPI 갱신 오류:', err.message);
+        } finally {
+          isFetchingRealtime = false;
+        }
+      })();
+    }
+    return cachedLiveBids;
+  }
+
+  // 3. force=true 인 경우 실시간 동기 호출 + 공식 입찰자격 일괄 보강
+  if (!isFetchingRealtime) {
+    isFetchingRealtime = true;
+    try {
+      console.log(`🌐 조달청 02 OpenAPI 실시간 라이브 공고 직접 호출 중 (키워드: ${DEFAULT_SEARCH_KEYWORDS.join(', ')})...`);
+      const freshBids = await fetchKonepsBids({ keywords: DEFAULT_SEARCH_KEYWORDS });
+      const merged = (freshBids && freshBids.length > 0)
+        ? mergeLiveBidRecords(loadLiveBids(), freshBids)
+        : filterValidLiveBids(loadLiveBids());
+      await enrichBidsWithQualifications(merged, { concurrency: 3, delayMs: 350 });
       saveLiveBids(merged);
       cachedLiveBids = merged;
       lastLiveFetchTime = Date.now();
-      console.log(`✅ 조달청 OpenAPI 실시간 수신 완료: 총 ${freshBids.length}건 (누적 ${merged.length}건)`);
+      console.log(`✅ 조달청 OpenAPI 실시간 수신 및 입찰자격 보강 완료: 총 ${freshBids.length}건 (누적 ${merged.length}건)`);
       return merged;
+    } catch (err) {
+      console.error('실시간 OpenAPI 호출 실패, 보관된 데이터 폴백 사용:', err.message);
+    } finally {
+      isFetchingRealtime = false;
     }
-  } catch (err) {
-    console.error('실시간 OpenAPI 호출 실패, 보관된 데이터 폴백 사용:', err.message);
   }
 
-  if (!cachedLiveBids || cachedLiveBids.length === 0) {
-    cachedLiveBids = loadLiveBids();
-  }
-  return cachedLiveBids;
+  return cachedLiveBids || filterValidLiveBids(loadLiveBids());
 }
 
 function getLocalIpv4List() {
@@ -281,13 +420,32 @@ const server = http.createServer(async (req, res) => {
         }
 
         const crossMatch = findCrossMatch(b, projects, recFamilies);
+        const derivedKws = Array.from(new Set([
+          ...(Array.isArray(b.searchKeywords) ? b.searchKeywords : []),
+          ...DEFAULT_SEARCH_KEYWORDS.filter(kw => isValidKeywordMatch(b.bidNtceNm || '', kw) && (b.bidNtceNm || '').toLowerCase().includes(kw.toLowerCase()))
+        ]));
+        const prtcptPsblRgns = Array.isArray(b.prtcptPsblRgns) ? b.prtcptPsblRgns : [];
+        const licenseLimits = Array.isArray(b.licenseLimits) ? b.licenseLimits : [];
 
-        return {
+        const enrichedBid = {
           ...b,
+          cntrctCnclsMthdNm: b.cntrctCnclsMthdNm || b.noticeType || '제한경쟁',
+          stageType: b.stageType || ((/사전|규격/.test(b.bidNtceNm)) ? '사전규격' : '본공고'),
+          industryLimit: licenseLimits.length > 0 ? licenseLimits.map(l => l.rawName).join(', ') : '공고서참조',
+          directProductLimit: b.prdctClsfcLmtYn === 'Y' ? '있음 (공고서참조)' : (b.prdctClsfcLmtYn === 'N' ? '없음' : '공고서참조'),
+          prtcptPsblRgns,
+          regionLimitYn: b.regionLimitYn || (prtcptPsblRgns.length > 0 ? 'Y' : 'N'),
+          regionLimitLabel: b.regionLimitLabel || (prtcptPsblRgns.length > 0 ? '투찰제한' : '제한없음'),
+          licenseLimits,
+          licenseLimitGroups: b.licenseLimitGroups || {},
+          qualificationFetched: !!b.qualificationFetched,
+          searchKeywords: derivedKws,
           dday,
           ddayText,
           crossMatch
         };
+        enrichedBid.companyEligibility = evaluateCompanyEligibility(enrichedBid);
+        return enrichedBid;
       });
 
       // 1. 5억 미만 필터 기본 적용
@@ -357,6 +515,18 @@ const server = http.createServer(async (req, res) => {
       }).length;
       const smallCount = rawBids.filter(b => (b.assignBdgtAmt || 0) < 50000000).length;
 
+      const eligibilitySummary = {
+        total: bids.length,
+        eligible: bids.filter(b => b.companyEligibility?.status === 'eligible').length,
+        eligibleNationwide: bids.filter(b => b.companyEligibility?.status === 'eligible' && b.companyEligibility.regionStatus === 'ok_nationwide').length,
+        eligibleGyeonggi: bids.filter(b => b.companyEligibility?.status === 'eligible' && (b.companyEligibility.regionStatus === 'ok_sido' || b.companyEligibility.regionStatus === 'ok_sigungu')).length,
+        partialJoint: bids.filter(b => b.companyEligibility?.status === 'partial_joint').length,
+        checkDoc: bids.filter(b => b.companyEligibility?.status === 'check_doc').length,
+        ineligible: bids.filter(b => b.companyEligibility?.status === 'ineligible').length,
+        ineligibleRegion: bids.filter(b => b.companyEligibility?.status === 'ineligible' && b.companyEligibility.ineligibleType === 'region').length,
+        ineligibleLicense: bids.filter(b => b.companyEligibility?.status === 'ineligible' && b.companyEligibility.ineligibleType === 'license').length
+      };
+
       res.writeHead(200);
       res.end(JSON.stringify({
         success: true,
@@ -367,6 +537,11 @@ const server = http.createServer(async (req, res) => {
           dday3Count,
           smallCount,
           under500Count: rawBids.filter(b => (b.assignBdgtAmt || 0) < 500000000).length,
+          searchKeywords: DEFAULT_SEARCH_KEYWORDS,
+          companyProfile: COMPANY_PROFILE,
+          eligibilitySummary,
+          companyLicenses: COMPANY_LICENSES,
+          companyDirectProducts: COMPANY_DIRECT_PRODUCTS,
           lastUpdated: new Date(lastLiveFetchTime || Date.now()).toISOString(),
           isLiveRealtime: true
         },
@@ -391,37 +566,24 @@ const server = http.createServer(async (req, res) => {
 
           const fetched = await fetchKonepsBids({
             serviceKey,
-            keyword: body.keyword || '공간정보',
-            beginDate: body.beginDate || '202410280000',
-            endDate: body.endDate || '202411242359',
+            keyword: body.keyword || DEFAULT_SEARCH_KEYWORDS.join(','),
+            beginDate: body.beginDate || null,
+            endDate: body.endDate || null,
             maxPages: parseInt(body.maxPages, 10) || 3
           });
 
-          const currentLive = loadLiveBids();
-          const liveMap = new Map();
-          currentLive.forEach(b => liveMap.set(b.bidNtceNo, b));
-
-          let newCount = 0;
-          fetched.forEach(item => {
-            const budget = item.assignBdgtAmt || item.presmptPrce || 0;
-            if (budget < 500000000) {
-              if (!liveMap.has(item.bidNtceNo)) newCount++;
-              liveMap.set(item.bidNtceNo, {
-                ...item,
-                isUnder500M: true,
-                budgetTier: budget < 50000000 ? '5천만 미만' : (budget < 100000000 ? '5천만~1억' : (budget < 300000000 ? '1억~3억' : '3억~5억'))
-              });
-            }
-          });
-
-          const merged = Array.from(liveMap.values());
+          const merged = mergeLiveBidRecords(loadLiveBids(), fetched);
+          await enrichBidsWithQualifications(merged, { serviceKey, concurrency: 3, delayMs: 350 });
+          const newCount = merged.length - filterValidLiveBids(loadLiveBids()).length;
           saveLiveBids(merged);
+          cachedLiveBids = merged;
+          lastLiveFetchTime = Date.now();
 
           res.writeHead(200);
           res.end(JSON.stringify({
             success: true,
-            message: `공공데이터포털 실시간 갱신 완료: 총 ${fetched.length}건 중 5억 미만 공고 ${merged.length}건 유지 (신규 ${newCount}건 추가)`,
-            newCount,
+            message: `공공데이터포털 실시간 갱신 및 입찰자격 보강 완료: 총 ${fetched.length}건 수신, 누적 ${merged.length}건 유지 (신규 ${Math.max(0, newCount)}건 추가)`,
+            newCount: Math.max(0, newCount),
             total: merged.length
           }));
         } catch (err) {
@@ -625,9 +787,9 @@ const server = http.createServer(async (req, res) => {
 
           const fetched = await fetchKonepsBids({
             serviceKey,
-            keyword: body.keyword || '공간정보',
-            beginDate: body.beginDate || '202611010000',
-            endDate: body.endDate || '202611242359',
+            keyword: body.keyword || DEFAULT_SEARCH_KEYWORDS.join(','),
+            beginDate: body.beginDate || null,
+            endDate: body.endDate || null,
             maxPages: parseInt(body.maxPages, 10) || 3
           });
 

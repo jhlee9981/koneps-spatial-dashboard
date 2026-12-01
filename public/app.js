@@ -11,14 +11,16 @@ let currentRecurringQuickFilter = 'all';
 let currentDashboardYear = 'all';
 let currentAnalyticsYear = 'all'; // 'all', '2026', '2025', '2024' // 'all', '2026', '2025', '2024'
 let serverInfo = { primaryIp: 'localhost', port: 3000 };
-let currentTab = 'dashboard';
+let currentTab = 'projects';
 let currentFilters = {
- q: '',
- category: '전체',
- budgetRange: '5억 미만', // 기본값 5억 미만 중점
- year: 'all', // 'all', '2026', '2025', '2024'
- sort: 'date_desc',
- bookmarkOnly: false
+  q: '',
+  category: '전체',
+  budgetRange: '5억 미만',
+  year: 'all',
+  stage: '전체', // '전체', '본공고', '사전규격'
+  contractMethod: '전체', // '전체', '제한경쟁', '수의계약', '일반/협상'
+  bookmarkOnly: false,
+  sort: 'date_desc'
 };
 let pagination = {
  page: 1,
@@ -29,24 +31,584 @@ let bookmarks = new Set(JSON.parse(localStorage.getItem('koneps_spatial_bookmark
 let selectedProject = null;
 let projectViewSource = 'live'; // 'live', 'past', 'all'
 let liveBidsData = [];
+
+// 당사 등록 면허 및 직접생산증명서 매칭 함수 (출처: 업등록 및 코드_261125.xlsx)
+function matchLicenses(p) {
+  if (!p) return [];
+  const text = ((p.bidNtceNm || '') + ' ' + (p.summary || '') + ' ' + (p.category || '')).toLowerCase();
+  const licenses = [];
+
+  // 1. 측량업 (5021, 5027, 5028, 5029, 5031)
+  if (/지하시설물|상하수도|배관|관망/.test(text)) {
+    licenses.push({ category: '측량업', code: '5031', name: '지하시설물측량업', fullName: '측량업(기타-지하시설물측량업)' });
+  }
+  if (/수치지도|지형도|수치지형도/.test(text)) {
+    licenses.push({ category: '측량업', code: '5029', name: '수치지도제작업', fullName: '측량업(기타-수치지도제작업)' });
+  }
+  if (/드론|항공|정사영상|도화|공간영상|수직/.test(text)) {
+    licenses.push({ category: '측량업', code: '5027', name: '공간영상도화업', fullName: '측량업(기타-공간영상도화업)' });
+  }
+  if (/영상처리|위성|센서|lidar|라이다|원격탐사/.test(text)) {
+    licenses.push({ category: '측량업', code: '5028', name: '영상처리업', fullName: '측량업(기타-영상처리업)' });
+  }
+  if (/측량|기준점|지적|현황측량/.test(text) && !licenses.some(l => l.category === '측량업')) {
+    licenses.push({ category: '측량업', code: '5021', name: '측지측량업', fullName: '측량업(측지측량업)' });
+  }
+
+  // 2. 직접생산확인 (8115169901, 8111159901)
+  if (/db|데이터|구축|현행화|갱신|공간정보|전산화|정비|속성|공간화/.test(text)) {
+    licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
+  }
+  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드|유지/.test(text)) {
+    licenses.push({ category: '직생', code: '8111159901', name: '정보시스템개발', fullName: '정보시스템개발서비스' });
+  }
+
+  // 3. SW사업자 (1468, 1426, 1469, 1470)
+  if (/소프트웨어|sw|개발|시스템|플랫폼|고도화|운영|유지/.test(text)) {
+    licenses.push({ category: 'SW', code: '1468', name: '컴퓨터관련서비스', fullName: '컴퓨터관련 서비스사업' });
+    licenses.push({ category: 'SW', code: '1426', name: '패키지SW개발', fullName: '패키지소프트웨어 개발·공급사업' });
+  }
+  if (/콘텐츠|3차원|3d|디지털트윈|메타버스|가상|실내공간|시뮬레이션/.test(text)) {
+    licenses.push({ category: 'SW', code: '1469', name: '디지털콘텐츠개발', fullName: '디지털콘텐츠 개발서비스사업' });
+  }
+  if (/데이터베이스|db|검색|조회|포털|데이터통합/.test(text)) {
+    licenses.push({ category: 'SW', code: '1470', name: 'DB제작·검색', fullName: '데이터베이스 제작 및 검색서비스사업' });
+  }
+
+  // 4. 학술연구용역 (1169)
+  if (/연구|기획|isp|타당성|컨설팅|평가|정책|전략|기본계획/.test(text)) {
+    licenses.push({ category: '학술연구', code: '1169', name: '학술·연구용역', fullName: '학술.연구용역' });
+  }
+
+  if (!licenses.some(l => l.category === '직생')) {
+    licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
+  }
+
+  return licenses;
+}
+
+function normalizeBid(b) {
+  if (!b) return b;
+  b.cntrctCnclsMthdNm = b.cntrctCnclsMthdNm || b.noticeType || '제한경쟁';
+  b.stageType = b.stageType || ((/사전|규격/.test(b.bidNtceNm)) ? '사전규격' : '본공고');
+  b.industryLimit = '공고서 참고';
+  b.directProductLimit = '공고서 참고';
+  delete b.matchedLicenses;
+  return b;
+}
+
 let currentLiveQuickFilter = 'all';
+let currentLiveKeywordFilter = 'all';
+const LIVE_SEARCH_KEYWORDS = ['공간정보', '도로대장', 'GIS', '지하시설물'];
+let currentLiveRegionFilter = 'all'; // 'all' | 'nationwide' | 'restricted' | 'sido:<시도명>'
+let currentLiveEligibilityFilter = 'all'; // 'all' | 'eligible' | 'eligible_nationwide' | 'eligible_gyeonggi' | 'partial_joint' | 'check_doc' | 'ineligible'
+const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470']);
+
+function getEligibilityBadgeHtml(ev) {
+  if (!ev) return '';
+  if (ev.status === 'eligible') {
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap">지원 가능</span>';
+  }
+  if (ev.status === 'partial_joint') {
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#d97706] border border-[#ffe066] whitespace-nowrap">공동수급 검토</span>';
+  }
+  if (ev.status === 'ineligible') {
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff0f0] text-[#c92a2a] border border-[#ffc9c9] whitespace-nowrap">지원 불가</span>';
+  }
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#f1f3f5] text-[#495057] border border-[#ced4da] whitespace-nowrap">${ev.label || '공고서 확인'}</span>`;
+}
+
+function isCompanyHeldLicenseItem(l) {
+  if (!l) return { held: false, subCode: null };
+  const code = String(l.code || '').trim();
+  if (code && COMPANY_LICENSE_CODE_SET_UI.has(code)) {
+    return { held: true, subCode: null };
+  }
+  if (l.permitted) {
+    const matches = String(l.permitted).match(/\/(\d{4})/g) || [];
+    const hit = matches.map(m => m.slice(1)).find(c => COMPANY_LICENSE_CODE_SET_UI.has(c));
+    if (hit) return { held: true, subCode: hit };
+  }
+  return { held: false, subCode: null };
+}
+
+function renderCompanyLicenseDrawer(licenses, directProducts) {
+  const body = document.getElementById('company-license-drawer-body');
+  if (!body) return;
+  const groups = { '측량업': [], '학술연구': [], 'SW사업자': [] };
+  (licenses || []).forEach(l => {
+    if (!groups[l.category]) groups[l.category] = [];
+    groups[l.category].push(l);
+  });
+
+  const licHtml = Object.entries(groups).filter(([, arr]) => arr.length > 0).map(([cat, arr]) => `
+    <div class="p-2 bg-[#f8f9fa] rounded border border-[#e5e8eb]">
+      <div class="font-bold text-[#071952] mb-1">${cat} (${arr.length}종)</div>
+      <div class="flex flex-wrap gap-1">
+        ${arr.map(l => `<span class="px-1.5 py-0.5 rounded bg-white border border-[#cfdfff] text-[#1543a3] font-semibold">[${l.code}] ${l.shortName || l.name}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  const dpHtml = (directProducts && directProducts.length > 0) ? `
+    <div class="p-2 bg-[#f8f9fa] rounded border border-[#e5e8eb]">
+      <div class="font-bold text-[#00835f] mb-1">직접생산확인증명서 (${directProducts.length}종)</div>
+      <div class="flex flex-wrap gap-1">
+        ${directProducts.map(d => `<span class="px-1.5 py-0.5 rounded bg-white border border-[#b2e7d7] text-[#00835f] font-semibold">[${d.code}] ${d.name}</span>`).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  body.innerHTML = licHtml + dpHtml;
+}
+
+let isAdvancedSearchOpen = null; // null = 반응형 초기값 (모바일 접힘, PC 펼침)
+
+function toggleAdvancedSearchDrawer(forceState = null) {
+  const drawer = document.getElementById('advanced-search-drawer');
+  const chevron = document.getElementById('icon-adv-search-chevron');
+  const btn = document.getElementById('btn-toggle-advanced-search');
+  if (!drawer) return;
+
+  if (isAdvancedSearchOpen === null) {
+    isAdvancedSearchOpen = window.innerWidth >= 640;
+  }
+  const nextOpen = (typeof forceState === 'boolean') ? forceState : !isAdvancedSearchOpen;
+  isAdvancedSearchOpen = nextOpen;
+
+  // sm:block 유틸리티가 모바일/PC 강제 표시를 방해하지 않도록 제거 후 명시적 hidden 토글
+  drawer.classList.remove('sm:block');
+  drawer.classList.toggle('hidden', !nextOpen);
+
+  if (chevron) {
+    chevron.style.transform = nextOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+  if (btn) {
+    btn.classList.toggle('ring-1', nextOpen);
+    btn.classList.toggle('ring-[#1543a3]', nextOpen);
+  }
+}
+
+function updateActiveFiltersSummary(totalCount) {
+  const drawerResultEl = document.getElementById('badge-adv-drawer-result');
+  if (drawerResultEl && typeof totalCount === 'number') {
+    drawerResultEl.innerText = totalCount.toLocaleString();
+  }
+
+  const tags = [];
+  if (projectViewSource === 'live') {
+    if (currentLiveEligibilityFilter && currentLiveEligibilityFilter !== 'all') {
+      const mapElig = {
+        eligible: '지원 가능',
+        eligible_nationwide: '지원 가능 · 전국',
+        eligible_gyeonggi: '지원 가능 · 경기도',
+        partial_joint: '공동수급 검토',
+        check_doc: '공고서·시군 확인',
+        ineligible: '지원 불가'
+      };
+      tags.push(`대조: ${mapElig[currentLiveEligibilityFilter] || currentLiveEligibilityFilter}`);
+    }
+    if (currentLiveKeywordFilter && currentLiveKeywordFilter !== 'all') {
+      tags.push(`키워드: ${currentLiveKeywordFilter}`);
+    }
+    if (currentLiveRegionFilter && currentLiveRegionFilter !== 'all') {
+      const rLabel = currentLiveRegionFilter === 'nationwide'
+        ? '전국'
+        : (currentLiveRegionFilter === 'restricted' ? '지역제한' : currentLiveRegionFilter.replace('sido:', ''));
+      tags.push(`지역: ${rLabel}`);
+    }
+    if (currentLiveQuickFilter && currentLiveQuickFilter !== 'all') {
+      const mapQ = { dday3: '마감임박 D-3', small: '소액 수의시담', single_corp: '중소기업 단독', matched: '전년 실적 연계' };
+      tags.push(mapQ[currentLiveQuickFilter] || currentLiveQuickFilter);
+    }
+  } else {
+    if (currentFilters.year && currentFilters.year !== 'all' && currentFilters.year !== '전체') {
+      tags.push(`연도: ${currentFilters.year}년`);
+    }
+  }
+
+  if (currentFilters.budgetRange && currentFilters.budgetRange !== '5억 미만') {
+    tags.push(`예산: ${currentFilters.budgetRange}`);
+  }
+  if (currentFilters.stage && currentFilters.stage !== '전체') {
+    tags.push(`단계: ${currentFilters.stage}`);
+  }
+  if (currentFilters.contractMethod && currentFilters.contractMethod !== '전체') {
+    tags.push(`계약: ${currentFilters.contractMethod}`);
+  }
+  if (currentFilters.category && currentFilters.category !== '전체') {
+    tags.push(`분류: ${currentFilters.category}`);
+  }
+  if (currentFilters.bookmarkOnly) {
+    tags.push('관심 등록만');
+  }
+
+  const badgeEl = document.getElementById('badge-adv-filter-count');
+  if (badgeEl) {
+    if (tags.length > 0) {
+      badgeEl.innerText = tags.length;
+      badgeEl.classList.remove('hidden');
+    } else {
+      badgeEl.classList.add('hidden');
+    }
+  }
+
+  const bar = document.getElementById('active-filters-summary-bar');
+  const tagsBox = document.getElementById('active-filters-tags');
+  if (bar && tagsBox) {
+    if (tags.length > 0) {
+      bar.classList.remove('hidden');
+      tagsBox.innerHTML = '<span class="font-bold text-[#071952] mr-0.5">적용:</span>' +
+        tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold">${t}</span>`).join('');
+    } else {
+      bar.classList.add('hidden');
+      tagsBox.innerHTML = '';
+    }
+  }
+}
+
+function resetAllAdvancedFilters() {
+  currentFilters.q = '';
+  const sInput = document.getElementById('input-search');
+  if (sInput) sInput.value = '';
+  document.getElementById('btn-clear-search')?.classList.add('hidden');
+
+  currentFilters.budgetRange = '5억 미만';
+  currentFilters.category = '전체';
+  currentFilters.year = 'all';
+  currentFilters.stage = '전체';
+  currentFilters.contractMethod = '전체';
+  currentFilters.bookmarkOnly = false;
+
+  document.getElementById('btn-filter-bookmark')?.classList.remove('bg-[#eef4ff]', 'text-[#1543a3]', 'border-[#1543a3]', 'font-bold');
+  filterBudgetRange('5억 미만');
+  filterStage('전체');
+  filterContractMethod('전체');
+  filterCategory('전체');
+  filterProjectYear('all');
+
+  if (projectViewSource === 'live') {
+    setLiveEligibilityFilter('all');
+    setLiveKeywordFilter('all');
+    setLiveRegionFilter('all');
+    setLiveQuickFilter('all');
+  }
+  pagination.page = 1;
+  renderProjectsList();
+}
+
+function toggleCompanyLicenseDrawer() {
+  const drawer = document.getElementById('company-license-drawer');
+  const txt = document.getElementById('btn-company-lic-drawer-text');
+  if (!drawer) return;
+  const willOpen = drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden', !willOpen);
+  if (txt) {
+    txt.innerText = willOpen ? '자사 보유 업등록 코드 닫기' : '자사 보유 업등록 코드 보기 (10종 · 직생 2종)';
+  }
+}
+
+function extractSidoName(rgn) {
+  if (!rgn) return '';
+  return String(rgn).trim().split(/\s+/)[0];
+}
+
+function formatRegionSummary(rgns) {
+  if (!Array.isArray(rgns) || rgns.length === 0) {
+    return { restricted: false, short: '전국(제한없음)', full: '제한없음 (전국)' };
+  }
+  const unique = Array.from(new Set(rgns.filter(Boolean)));
+  if (unique.length === 1) return { restricted: true, short: unique[0], full: unique[0] };
+  if (unique.length === 2) return { restricted: true, short: unique.join(', '), full: unique.join(', ') };
+  return { restricted: true, short: `${unique[0]} 외 ${unique.length - 1}곳`, full: unique.join(', ') };
+}
+
+function formatJointShort(mthd) {
+  if (!mthd) return '';
+  if (mthd.includes('불허')) return '불허';
+  return mthd.replace(/^\([^)]*\)/, '').trim();
+}
+
+function renderLiveQualificationBox(p, isMobile = false) {
+  const isRestrictedMethod = (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) || (p.noticeType && p.noticeType.includes('제한'));
+
+  // 과거 계약완료 실적은 기존 사실 기반 안내 유지
+  if (!p.isLiveNotice) {
+    if (!isRestrictedMethod) return '';
+    if (isMobile) {
+      return `
+        <div class="mt-2 mb-2 p-2 bg-[#f8f9fa] border border-[#ced4da] rounded-lg text-xs space-y-1">
+          <div class="flex items-center justify-between pb-1 border-b border-[#e5e8eb]">
+            <span class="text-[11px] font-bold text-[#495057]">제한경쟁 참가자격</span>
+            <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#1543a3] underline font-bold flex items-center space-x-0.5">
+              <span>공고서 확인</span>
+              <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-0.5">
+            <span class="text-[#495057]">업종제한: <strong class="text-[#1543a3]">공고서참조</strong></span>
+            <span class="text-[#087f5b]">필요직생: <strong class="text-[#087f5b]">공고서참조</strong></span>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="mt-1 mb-1 p-1.5 bg-[#f8f9fa] border border-[#e5e8eb] rounded text-[11px] flex items-center flex-wrap gap-x-2 gap-y-1">
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#f1f3f5] text-[#495057] border border-[#ced4da] shrink-0">제한경쟁</span>
+        <span class="text-[10px] text-[#495057]">업종제한: <strong class="text-[#1543a3]">공고서참조</strong></span>
+        <span class="text-[#ced4da] hidden sm:inline">|</span>
+        <span class="text-[10px] text-[#087f5b]">필요직생: <strong class="text-[#087f5b]">공고서참조</strong></span>
+        <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#1543a3] underline font-bold hover:text-[#0f3282] shrink-0 sm:ml-auto flex items-center space-x-0.5">
+          <span>공고서 확인</span>
+          <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    `;
+  }
+
+  // 실시간 접수중 공고: 조달청 공식 OpenAPI 입찰자격 + 자사 업등록 코드 대조 표출
+  const rgnInfo = formatRegionSummary(p.prtcptPsblRgns);
+  const licList = Array.isArray(p.licenseLimits) ? p.licenseLimits : [];
+  const ev = p.companyEligibility || null;
+  const eligBadge = getEligibilityBadgeHtml(ev);
+
+  const rStatus = ev ? ev.regionStatus : null;
+  let rgnBadge = '';
+  if (!rgnInfo.restricted) {
+    rgnBadge = p.qualificationFetched
+      ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ebfbee] text-[#2b8a3e] border border-[#b2f2bb] whitespace-nowrap">지역: 전국 ✓</span>`
+      : `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#f1f3f5] text-[#868e96] border border-[#dee2e6] whitespace-nowrap">지역: 조회중</span>`;
+  } else if (rStatus === 'ok_sido' || rStatus === 'ok_sigungu') {
+    rgnBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="자사 본사(경기도) 지역요건 충족: ${rgnInfo.full}">지역: ${rgnInfo.short} ✓</span>`;
+  } else if (rStatus === 'check_sigungu') {
+    rgnBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#d97706] border border-[#ffe066] whitespace-nowrap" title="경기도 내 기초 시·군 제한 (본사 시·군 확인 필요): ${rgnInfo.full}">지역: ${rgnInfo.short} (시·군확인)</span>`;
+  } else {
+    rgnBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff0f0] text-[#c92a2a] border border-[#ffc9c9] whitespace-nowrap" title="타지역 투찰제한 (자사 본사 경기도): ${rgnInfo.full}">지역: ${rgnInfo.short} ✕</span>`;
+  }
+
+  let licHtml = '';
+  if (licList.length > 0) {
+    const fullLicTitle = licList.map(l => l.rawName).join(', ');
+    // 미보유 코드를 먼저 보이게 정렬(지원불가/공동수급 사유가 한눈에 보이도록)
+    const sortedLics = [...licList].sort((a, b) => Number(isCompanyHeldLicenseItem(a).held) - Number(isCompanyHeldLicenseItem(b).held));
+    const maxBadges = isMobile ? 2 : 3;
+    const shown = sortedLics.slice(0, maxBadges).map(l => {
+      const check = isCompanyHeldLicenseItem(l);
+      const codeStr = l.code ? `[${l.code}] ` : '';
+      if (check.held) {
+        const subLabel = check.subCode ? `(${check.subCode}대체)` : '';
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap" title="자사 보유 충족: ${l.rawName}${check.subCode ? ' (보유코드 ' + check.subCode + ' 허용대체)' : ''}">${codeStr}${l.shortName || l.name}${subLabel} ✓</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff0f0] text-[#c92a2a] border border-[#ffc9c9] whitespace-nowrap" title="자사 미보유 업종: ${l.rawName}">${codeStr}${l.shortName || l.name} ✕</span>`;
+    }).join(' ');
+    const more = sortedLics.length > maxBadges
+      ? ` <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#e9ecef] text-[#495057] whitespace-nowrap" title="${fullLicTitle}">+${sortedLics.length - maxBadges}종</span>`
+      : '';
+    licHtml = shown + more;
+  } else {
+    licHtml = `<span class="text-[10px] font-semibold text-[#495057]">공고서참조</span>`;
+  }
+
+  const extraTags = [];
+  if (p.arsltCmptYn === 'Y') {
+    extraTags.push(`<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#e67700] border border-[#ffec99] whitespace-nowrap">실적제한: 있음</span>`);
+  } else if (p.arsltCmptYn === 'N') {
+    extraTags.push(`<span class="text-[10px] text-[#6c757d] whitespace-nowrap">실적제한: 아니오</span>`);
+  }
+  const jShort = formatJointShort(p.cmmnSpldmdMethdNm);
+  if (jShort) {
+    extraTags.push(`<span class="text-[10px] text-[#6c757d] whitespace-nowrap">공동수급: <strong class="text-[#343a40]">${jShort}</strong></span>`);
+  }
+  if (p.prdctClsfcLmtYn === 'Y') {
+    extraTags.push(`<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6fcf5] text-[#087f5b] border border-[#96f2d7] whitespace-nowrap">품명(직생): 공고서참조</span>`);
+  }
+
+  if (isMobile) {
+    return `
+      <div class="mt-2 mb-2 p-2 bg-[#f8f9fa] border border-[#ced4da] rounded-lg text-xs space-y-1.5">
+        <div class="flex items-center justify-between pb-1 border-b border-[#e5e8eb] gap-1">
+          <div class="flex items-center gap-1 flex-wrap">
+            ${eligBadge}
+            ${rgnBadge}
+          </div>
+          <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#1543a3] underline font-bold flex items-center space-x-0.5 shrink-0">
+            <span>상세·공고서</span>
+            <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="flex items-start gap-1 flex-wrap text-[10px]">
+          <span class="font-bold text-[#495057] shrink-0 mt-0.5">업종:</span>
+          <div class="flex flex-wrap gap-1">${licHtml}</div>
+        </div>
+        ${extraTags.length > 0 ? `<div class="flex items-center flex-wrap gap-x-2 gap-y-1 pt-0.5 border-t border-[#eef1f4]">${extraTags.join('')}</div>` : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="mt-1 mb-1 p-1.5 bg-[#f8f9fa] border border-[#e5e8eb] rounded text-[11px] space-y-1">
+      <div class="flex items-center flex-wrap gap-x-1.5 gap-y-1">
+        ${eligBadge}
+        ${rgnBadge}
+        <div class="flex items-center gap-1 flex-wrap">
+          <span class="font-bold text-[#495057] shrink-0 text-[10px]">업종:</span>
+          ${licHtml}
+        </div>
+        <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#1543a3] underline font-bold hover:text-[#0f3282] shrink-0 sm:ml-auto flex items-center space-x-0.5" title="입찰자격 상세 및 공고서 원문 확인">
+          <span>자격·공고서</span>
+          <svg class="w-3 h-3 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      ${extraTags.length > 0 ? `<div class="flex items-center flex-wrap gap-x-2.5 gap-y-0.5 pt-0.5 border-t border-[#eef1f4]">${extraTags.join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderDetailQualificationTable(p) {
+  const rgnInfo = formatRegionSummary(p.prtcptPsblRgns);
+  const licList = Array.isArray(p.licenseLimits) ? p.licenseLimits : [];
+  const licGroups = (p.licenseLimitGroups && typeof p.licenseLimitGroups === 'object') ? p.licenseLimitGroups : {};
+  const grpKeys = Object.keys(licGroups).sort((a, b) => Number(a) - Number(b));
+
+  // 업종제한 표출 구성
+  let licCellHtml = '';
+  if (licList.length > 0) {
+    if (grpKeys.length > 1) {
+      licCellHtml = grpKeys.map((gk, idx) => {
+        const items = licGroups[gk] || [];
+        const badges = items.map(l => {
+          const perm = l.permitted ? ` <span class="text-[10px] text-[#6c757d]">(허용: ${l.permitted})</span>` : '';
+          return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff]">${l.rawName}${perm}</span>`;
+        }).join(' <span class="text-[#868e96] font-bold text-[10px]">+</span> ');
+        return `<div class="mb-1.5 last:mb-0"><span class="inline-block px-1.5 py-0.2 mr-1 rounded text-[10px] font-bold bg-[#f1f3f5] text-[#495057] border border-[#dee2e6]">조합 ${idx + 1}</span> ${badges}</div>`;
+      }).join('');
+      licCellHtml += `<div class="text-[10px] text-[#6c757d] mt-1">※ 복수 조합(그룹) 중 어느 하나의 조건을 충족해야 합니다. 세부 요건은 첨부 공고서를 확인하세요.</div>`;
+    } else {
+      licCellHtml = `<div class="flex flex-wrap gap-1">` + licList.map(l => {
+        const perm = l.permitted ? ` (허용: ${l.permitted})` : '';
+        return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff]">${l.rawName}${perm}</span>`;
+      }).join('') + `</div>`;
+    }
+  } else {
+    licCellHtml = `<span class="font-bold text-[#212529]">공고서참조</span> <span class="text-[11px] text-[#6c757d] ml-1">(조달청 전산 업종코드 미등록 — 상단 공고문 PDF/HWPX 제4조 확인)</span>`;
+  }
+
+  const rgnLimitText = rgnInfo.restricted
+    ? `<span class="font-bold text-[#c92a2a]">투찰제한</span>`
+    : (p.qualificationFetched ? `<span class="font-bold text-[#2b8a3e]">제한없음 (전국)</span>` : `<span class="text-[#868e96]">조회중</span>`);
+
+  const rgnDetailHtml = rgnInfo.restricted
+    ? `<div class="font-bold text-[#071952]">[${rgnInfo.full}]</div>
+       <div class="text-[11px] text-[#495057] mt-0.5">· 본 공고에 단독으로 입찰 참여하는 경우, <span class="text-[#c92a2a] font-semibold">입찰 참여자</span>의 주된 영업소재지(<span class="text-[#c92a2a] font-semibold">법인인 경우 본사 소재지</span>)가 참가가능지역에 있어야 합니다.</div>`
+    : `<span class="text-[#495057]">전국 (지역제한 없음)</span>`;
+
+  const arsltText = p.arsltCmptYn === 'Y'
+    ? `<span class="font-bold text-[#e67700]">예 (실적제한 있음 — 공고서참조)</span>`
+    : (p.arsltCmptYn === 'N' ? '아니오' : '공고서참조');
+
+  const corpRgnText = p.cmmnSpldmdCorpRgnLmtYn === 'Y'
+    ? '<span class="font-bold text-[#c92a2a]">적용</span>'
+    : (p.cmmnSpldmdCorpRgnLmtYn === 'N' ? '미적용' : '-');
+
+  const prdctText = p.prdctClsfcLmtYn === 'Y'
+    ? '<span class="font-bold text-[#087f5b]">제한 있음 (직접생산확인 등 공고서참조)</span>'
+    : (p.prdctClsfcLmtYn === 'N' ? '제한없음' : '공고서참조');
+
+  const jointText = p.cmmnSpldmdMethdNm || '공고서참조';
+
+    const ev = p.companyEligibility || null;
+  let eligBannerHtml = '';
+  if (ev) {
+    const bannerStyle = ev.status === 'eligible'
+      ? 'bg-[#e6f6f1] border-[#96e3cb] text-[#0b5d47]'
+      : (ev.status === 'partial_joint'
+          ? 'bg-[#fff9db] border-[#ffe066] text-[#92400e]'
+          : (ev.status === 'ineligible'
+              ? 'bg-[#fff0f0] border-[#ffc9c9] text-[#a61e1e]'
+              : 'bg-[#f8f9fa] border-[#ced4da] text-[#343a40]'));
+    const matchedHtml = (ev.matchedCodes && ev.matchedCodes.length > 0)
+      ? `<div class="mt-1.5 flex flex-wrap gap-1 items-center"><span class="font-bold text-[11px]">자사 보유 충족:</span> ` +
+        ev.matchedCodes.map(m => `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white border border-[#96e3cb] text-[#00835f]">[${m.code}] ${m.name}${m.isSubstitute ? ' (' + m.viaCode + ' 허용대체)' : ''} ✓</span>`).join('') + '</div>'
+      : '';
+    const missingHtml = (ev.missingCodes && ev.missingCodes.length > 0)
+      ? `<div class="mt-1 flex flex-wrap gap-1 items-center"><span class="font-bold text-[11px]">자사 미보유 업종:</span> ` +
+        ev.missingCodes.map(m => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-[#ffc9c9] text-[#c92a2a]">[${m.code}] ${m.name} ✕</span>`).join('') + '</div>'
+      : '';
+    const dpHint = ev.needsDirectProdCheck
+      ? '<div class="mt-1 text-[11px] text-[#087f5b]">· 세부품명(직생) 제한 공고입니다. 당사 보유 직생(8115169901 공간정보DB구축, 8111159901 정보시스템개발)과 첨부 공고문 대조를 권장합니다.</div>'
+      : '';
+
+    eligBannerHtml = `
+      <div class="w-full mb-2.5 p-3 rounded border ${bannerStyle} text-xs">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">자사 업등록 코드 대조 판정:</span>
+            ${getEligibilityBadgeHtml(ev)}
+          </div>
+          <span class="text-[10px] opacity-80">경기도 본사 · 업등록 밎 코드_261125.xlsx 기준</span>
+        </div>
+        <div class="mt-1 text-[11px] font-medium">${ev.reason}</div>
+        ${matchedHtml}
+        ${missingHtml}
+        ${dpHint}
+      </div>
+    `;
+  }
+
+  return `${eligBannerHtml}
+    <div class="w-full border-t-2 border-t-[#1543a3] border border-[#dee2e6] rounded-b overflow-hidden text-xs bg-white">
+      <table class="w-full border-collapse">
+        <tbody class="divide-y divide-[#e5e8eb]">
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">지역제한여부</th>
+            <td class="px-3 py-2 text-[#212529]">${rgnLimitText}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">참가가능지역</th>
+            <td class="px-3 py-2 text-[#212529]">${rgnDetailHtml}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">업종제한여부</th>
+            <td class="px-3 py-2 text-[#212529]">${licCellHtml}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">실적제한여부</th>
+            <td class="px-3 py-2 text-[#212529]">${arsltText}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">공동수급방식</th>
+            <td class="px-3 py-2 text-[#212529]">${jointText}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">공동수급체구성원<br/>지역제한적용여부</th>
+            <td class="px-3 py-2 text-[#212529]">${corpRgnText}</td>
+          </tr>
+          <tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">세부품명(직생) 제한</th>
+            <td class="px-3 py-2 text-[#212529]">${prdctText}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
 
 // Chart.js 인스턴스 보관
 const chartInstances = {};
 
-// 금액 포맷터
+// 금액 포맷터 (모바일 줄바꿈 방지: non-breaking space & 만원 단일 토큰화)
 function formatMoney(amount) {
- if (!amount || isNaN(amount)) return '0원';
- const val = Number(amount);
- if (val >= 100000000) {
- const eok = Math.floor(val / 100000000);
- const man = Math.round((val % 100000000) / 10000);
- return man > 0 ? `${eok}억 ${man.toLocaleString()}만 원` : `${eok}억 원`;
- } else if (val >= 10000) {
- const man = Math.round(val / 10000).toLocaleString();
- return `${man}만 원`;
- }
- return `${val.toLocaleString()}원`;
+  if (!amount || isNaN(amount)) return '0원';
+  const val = Number(amount);
+  if (val >= 100000000) {
+    const eok = Math.floor(val / 100000000);
+    const man = Math.round((val % 100000000) / 10000);
+    return man > 0 ? `${eok}억\u00A0${man.toLocaleString()}만원` : `${eok}억원`;
+  } else if (val >= 10000) {
+    const man = Math.round(val / 10000).toLocaleString();
+    return `${man}만원`;
+  }
+  return `${val.toLocaleString()}원`;
 }
 
 function formatRawWon(amount) {
@@ -131,50 +693,60 @@ async function initApp() {
 
 // 2. 탭 전환 (탭 노출 후 차트 리렌더링 보장)
 function switchTab(tabId) {
- currentTab = tabId;
+  currentTab = tabId;
 
- document.querySelectorAll('.tab-content').forEach(el => {
- el.classList.add('hidden');
- el.classList.remove('active');
- });
- const activeContent = document.getElementById(`tab-${tabId}`);
- if (activeContent) {
- activeContent.classList.remove('hidden');
- activeContent.classList.add('active');
- }
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.add('hidden');
+    el.classList.remove('active');
+  });
+  const activeContent = document.getElementById(`tab-${tabId}`);
+  if (activeContent) {
+    activeContent.classList.remove('hidden');
+    activeContent.classList.add('active');
+  }
 
- document.querySelectorAll('.nav-tab').forEach(btn => {
- btn.classList.remove('active', 'bg-amber-600', 'text-white');
- btn.classList.add('text-slate-300');
- });
- const desktopBtn = document.getElementById(`desktop-tab-${tabId}`);
- if (desktopBtn) {
- desktopBtn.classList.add('active', 'bg-amber-600', 'text-white');
- desktopBtn.classList.remove('text-slate-300');
- }
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.remove('active', 'font-semibold');
+    btn.classList.add('font-medium');
+  });
+  const desktopBtn = document.getElementById(`desktop-tab-${tabId}`);
+  if (desktopBtn) {
+    desktopBtn.classList.add('active', 'font-semibold');
+    desktopBtn.classList.remove('font-medium');
+  }
 
- document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
- btn.classList.remove('active', 'text-amber-600');
- btn.classList.add('text-slate-400');
- });
- const mobileBtn = document.getElementById(`mobile-tab-${tabId}`);
- if (mobileBtn) {
- mobileBtn.classList.add('active', 'text-amber-600');
- mobileBtn.classList.remove('text-slate-400');
- }
+  document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+    btn.classList.remove('active', 'text-[#1543a3]');
+    btn.classList.add('text-[#6c757d]');
+    const span = btn.querySelector('span');
+    if (span) {
+      span.classList.remove('font-bold');
+      span.classList.add('font-medium');
+    }
+  });
+  const mobileBtn = document.getElementById(`mobile-tab-${tabId}`);
+  if (mobileBtn) {
+    mobileBtn.classList.add('active', 'text-[#1543a3]');
+    mobileBtn.classList.remove('text-[#6c757d]');
+    const span = mobileBtn.querySelector('span');
+    if (span) {
+      span.classList.add('font-bold');
+      span.classList.remove('font-medium');
+    }
+  }
 
- // 탭 전환 시 화면 크기가 잡힌 후 차트를 확실하게 새로 그리기
- setTimeout(() => {
- if (tabId === 'analytics') {
- renderAnalyticsDeepDive();
- } else if (tabId === 'dashboard') {
- renderDashboard();
- } else if (tabId === 'recurring') {
- renderRecurringPage();
- }
- }, 60);
+  // 탭 전환 시 화면 크기가 잡힌 후 차트를 확실하게 새로 그리기
+  setTimeout(() => {
+    if (tabId === 'analytics') {
+      renderAnalyticsDeepDive();
+    } else if (tabId === 'dashboard') {
+      renderDashboard();
+    } else if (tabId === 'recurring') {
+      renderRecurringPage();
+    }
+  }, 60);
 
- window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // 3. 5억 미만 중점 대시보드 렌더링 & 연도 전환
@@ -463,47 +1035,196 @@ function renderUnder500ContractsChart(contracts) {
  });
 }
 
-function renderHighlightUnder500Projects(curScope = 'all') {
- const container = document.getElementById('highlight-under500-grid');
- if (!container) return;
+// ============================================================================
+// 당사 보유 업등록·면허 기반 과거 제한경쟁 사업 분석 컨트롤러
+// (출처: 업등록 및 코드_261125.xlsx)
+// ============================================================================
+let currentRestrictedLicenseFilter = 'all'; // 'all', 'survey', 'direct', 'sw', 'research'
+let currentRestrictedPage = 1;
+const RESTRICTED_PAGE_SIZE = 6;
+let cachedDashboardScope = 'all';
 
- let list = allProjects.filter(p => p.assignBdgtAmt >= 300000000 && p.assignBdgtAmt < 500000000);
- if (curScope && curScope !== 'all') {
- const yr = Number(curScope);
- list = list.filter(p => p.year === yr);
- }
- const highlights = list.slice(0, 3);
+function renderHighlightUnder500Projects(curScope) {
+  if (curScope !== undefined) cachedDashboardScope = curScope;
+  renderRestrictedProjects(cachedDashboardScope);
+}
 
- container.innerHTML = highlights.map(p => {
- const tier = getBudgetTier(p.assignBdgtAmt);
- const color = CATEGORY_COLORS[p.category] || CATEGORY_COLORS['기타'];
- const yearBadge = p.year ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200/80 text-slate-700">${p.year}년</span>` : '';
- return `
- <div onclick="openDetailModalById('${p.bidNtceNo}')" class="gov-card p-4 hover:border-[#1543a3] transition-colors cursor-pointer flex flex-col justify-between">
- <div>
- <div class="flex items-center justify-between mb-2">
- <div class="flex items-center space-x-1.5">
- ${yearBadge}
- <span class="px-2 py-0.5 text-[10px] font-bold rounded-md border ${tier.color}">
- ${tier.label}
- </span>
- </div>
- <span class="px-2 py-0.5 text-[10px] font-medium rounded-md ${color.bg} ${color.text}">
- ${p.category}
- </span>
- </div>
- <h4 class="font-bold text-slate-800 text-sm mb-1.5 line-clamp-2 hover:text-amber-600 transition-colors">
- ${p.bidNtceNm}
- </h4>
- <p class="text-xs text-slate-500 mb-3">${p.dminsttNm || p.ntceInsttNm} · ${p.cntrctCnclsMthdNm}</p>
- </div>
- <div class="pt-2 border-t border-amber-200/50 flex items-center justify-between">
- <span class="text-xs text-slate-400">배정예산</span>
- <span class="text-sm font-bold text-[#1543a3]">${formatMoney(p.assignBdgtAmt)}</span>
- </div>
- </div>
- `;
- }).join('');
+function filterRestrictedByLicense(cat) {
+  currentRestrictedLicenseFilter = cat;
+  currentRestrictedPage = 1;
+
+  const btnIds = [
+    { id: 'all', key: 'all' },
+    { id: 'survey', key: 'survey' },
+    { id: 'direct', key: 'direct' },
+    { id: 'sw', key: 'sw' },
+    { id: 'research', key: 'research' }
+  ];
+
+  btnIds.forEach(item => {
+    const btn = document.getElementById(`rf-btn-${item.id}`);
+    if (btn) {
+      if (item.key === cat) {
+        btn.className = 'rf-filter-btn px-3 py-1.5 rounded font-bold bg-[#1543a3] text-white whitespace-nowrap shadow-xs';
+      } else {
+        btn.className = 'rf-filter-btn px-3 py-1.5 rounded font-medium bg-white text-[#495057] hover:bg-[#f8f9fa] border border-[#ced4da] whitespace-nowrap transition-all';
+      }
+    }
+  });
+
+  renderRestrictedProjects(cachedDashboardScope);
+}
+
+function prevRestrictedPage() {
+  if (currentRestrictedPage > 1) {
+    currentRestrictedPage--;
+    renderRestrictedProjects(cachedDashboardScope);
+  }
+}
+
+function nextRestrictedPage() {
+  currentRestrictedPage++;
+  renderRestrictedProjects(cachedDashboardScope);
+}
+
+function filterProjectsByRestricted() {
+  switchTab('projects');
+  filterContractMethod('제한경쟁');
+}
+
+function renderRestrictedProjects(curScope = 'all') {
+  const container = document.getElementById('highlight-under500-grid');
+  if (!container) return;
+
+  // 1. Base list: past restricted competition projects under 500M
+  let list = allProjects.filter(p => (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) && (p.assignBdgtAmt || 0) < 500000000);
+
+  // 2. Year filter based on Dashboard scope
+  if (curScope && curScope !== 'all') {
+    const yr = Number(curScope);
+    list = list.filter(p => p.year === yr);
+  }
+
+  // 3. Update category counts for filter buttons
+  const cntAll = list.length;
+  const cntSurvey = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '측량업')).length;
+  const cntDirect = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '직생')).length;
+  const cntSw = list.filter(p => (p.matchedLicenses || []).some(l => l.category === 'SW')).length;
+  const cntResearch = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '학술연구')).length;
+
+  const elCntAll = document.getElementById('rf-cnt-all');
+  if (elCntAll) elCntAll.innerText = cntAll;
+  const elCntSurvey = document.getElementById('rf-cnt-survey');
+  if (elCntSurvey) elCntSurvey.innerText = cntSurvey;
+  const elCntDirect = document.getElementById('rf-cnt-direct');
+  if (elCntDirect) elCntDirect.innerText = cntDirect;
+  const elCntSw = document.getElementById('rf-cnt-sw');
+  if (elCntSw) elCntSw.innerText = cntSw;
+  const elCntResearch = document.getElementById('rf-cnt-research');
+  if (elCntResearch) elCntResearch.innerText = cntResearch;
+
+  const badgeCount = document.getElementById('badge-restricted-count');
+  if (badgeCount) {
+    badgeCount.innerText = `총 ${cntAll}건 매칭 (${curScope === 'all' ? '3개년 종합 5억 미만' : curScope + '년 5억 미만'})`;
+  }
+
+  // 4. Apply selected license filter
+  let filtered = list;
+  if (currentRestrictedLicenseFilter === 'survey') {
+    filtered = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '측량업'));
+  } else if (currentRestrictedLicenseFilter === 'direct') {
+    filtered = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '직생'));
+  } else if (currentRestrictedLicenseFilter === 'sw') {
+    filtered = list.filter(p => (p.matchedLicenses || []).some(l => l.category === 'SW'));
+  } else if (currentRestrictedLicenseFilter === 'research') {
+    filtered = list.filter(p => (p.matchedLicenses || []).some(l => l.category === '학술연구'));
+  }
+
+  // 5. Pagination
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / RESTRICTED_PAGE_SIZE) || 1;
+  if (currentRestrictedPage > totalPages) currentRestrictedPage = totalPages;
+  if (currentRestrictedPage < 1) currentRestrictedPage = 1;
+
+  const startIndex = (currentRestrictedPage - 1) * RESTRICTED_PAGE_SIZE;
+  const pageItems = filtered.slice(startIndex, startIndex + RESTRICTED_PAGE_SIZE);
+
+  // Update page info & prev/next buttons
+  const pageInfoEl = document.getElementById('rf-page-info');
+  if (pageInfoEl) {
+    const endCount = Math.min(startIndex + pageItems.length, total);
+    pageInfoEl.innerText = total > 0 ? `총 ${total}건 중 ${startIndex + 1} ~ ${endCount}건 표시 (페이지 ${currentRestrictedPage}/${totalPages})` : '매칭된 사업이 없습니다.';
+  }
+
+  const btnPrev = document.getElementById('btn-rf-prev');
+  if (btnPrev) btnPrev.disabled = (currentRestrictedPage <= 1);
+  const btnNext = document.getElementById('btn-rf-next');
+  if (btnNext) btnNext.disabled = (currentRestrictedPage >= totalPages);
+
+  if (pageItems.length === 0) {
+    container.innerHTML = `<div class="col-span-1 md:col-span-3 py-10 text-center text-xs text-[#868e96] bg-[#f8f9fa] rounded border border-dashed border-[#ced4da]">선택하신 면허 조건에 해당하는 제한경쟁 사업 내역이 없습니다.</div>`;
+    return;
+  }
+
+  // 6. Render Card Grid
+  container.innerHTML = pageItems.map(p => {
+    const tier = getBudgetTier(p.assignBdgtAmt);
+    const color = CATEGORY_COLORS[p.category] || CATEGORY_COLORS['기타'];
+    const yearBadge = p.year ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#f1f3f5] text-[#495057] border border-[#ced4da]">${p.year}년</span>` : '';
+
+    const licenseTags = (p.matchedLicenses || []).map(l => {
+      let colorClass = 'bg-[#f1f3f5] text-[#495057] border-[#ced4da]';
+      if (l.category === '측량업') colorClass = 'bg-[#eef4ff] text-[#1543a3] border-[#cfdfff]';
+      else if (l.category === '직생') colorClass = 'bg-[#e8f7f0] text-[#087f5b] border-[#c3fae8]';
+      else if (l.category === 'SW') colorClass = 'bg-[#f3f0ff] text-[#6741d9] border-[#e5dbff]';
+      else if (l.category === '학술연구') colorClass = 'bg-[#fff9db] text-[#f08c00] border-[#ffe066]';
+      return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${colorClass} whitespace-nowrap" title="${l.fullName || l.name}">[${l.category} ${l.code.slice(0, 4)}] ${l.name}</span>`;
+    }).join(' ');
+
+    const winnerInfo = p.succBidCorp ? `<span class="font-bold text-[#212529]">${p.succBidCorp}</span>${p.bidRate ? ` <span class="text-[11px] text-[#6c757d]">(${p.bidRate}%)</span>` : ''}` : '<span class="text-[#868e96]">개찰 완료</span>';
+
+    return `
+      <div onclick="openDetailModalById('${p.bidNtceNo}')"
+        class="gov-card p-4 hover:border-[#1543a3] transition-all cursor-pointer flex flex-col justify-between border border-[#e5e8eb] hover:shadow-xs group">
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-2">
+            <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
+              ${yearBadge}
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff]">
+                제한경쟁
+              </span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${tier.color}">
+                ${tier.label}
+              </span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-medium rounded ${color.bg} ${color.text} shrink-0">
+              ${p.category}
+            </span>
+          </div>
+          <h4 class="font-bold text-[#191f28] text-sm mb-1.5 line-clamp-2 group-hover:text-[#1543a3] transition-colors leading-snug">
+            ${p.bidNtceNm}
+          </h4>
+          <p class="text-xs text-[#6c757d] mb-2.5 flex items-center justify-between">
+            <span class="truncate mr-2">${p.dminsttNm || p.ntceInsttNm}</span>
+            <span class="text-[11px] text-[#868e96] shrink-0">${p.workType || '용역'}</span>
+          </p>
+          <div class="flex flex-wrap gap-1 mb-3">
+            ${licenseTags}
+          </div>
+        </div>
+        <div class="pt-2.5 border-t border-[#f1f3f5] flex items-center justify-between text-xs">
+          <div>
+            <span class="text-[#868e96] block text-[10px]">수주기업(낙찰)</span>
+            ${winnerInfo}
+          </div>
+          <div class="text-right">
+            <span class="text-[#868e96] block text-[10px]">배정예산</span>
+            <span class="text-sm font-extrabold text-[#1543a3] whitespace-nowrap">${formatMoney(p.assignBdgtAmt)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // 3-2. 구간별 심층분석 연도 전환
@@ -520,10 +1241,10 @@ function setAnalyticsYear(year) {
   }
   const badge = document.getElementById('analytics-scope-badge');
   if (badge) {
-    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 355건 / 466.1억 원)';
-    else if (year === '2026') badge.innerText = '2026년 실측 (92건 / 130.6억 원)';
-    else if (year === '2025') badge.innerText = '2025년 실측 (136건 / 174.0억 원)';
-    else if (year === '2024') badge.innerText = '2024년 실측 (127건 / 161.5억 원)';
+    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 355건 / 466.1억원)';
+    else if (year === '2026') badge.innerText = '2026년 실측 (92건 / 130.6억원)';
+    else if (year === '2025') badge.innerText = '2025년 실측 (136건 / 174.0억원)';
+    else if (year === '2024') badge.innerText = '2024년 실측 (127건 / 161.5억원)';
   }
   renderAnalyticsDeepDive();
 }
@@ -1060,18 +1781,18 @@ function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'und
       </div>
 
       <!-- 서브 테이블 -->
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-xs">
+      <div class="overflow-x-auto no-scrollbar">
+        <table class="min-w-[720px] text-xs">
           <thead>
             <tr class="bg-[#f8fafc] text-[#4e5968] border-b border-[#e5e8eb]">
-              <th class="py-2 px-3 text-center w-16">연도</th>
-              <th class="py-2 px-3 text-left w-28">공고번호</th>
-              <th class="py-2 px-3 text-left">사업명 / 공고명</th>
-              <th class="py-2 px-3 text-left w-40">수요기관 (지자체)</th>
-              <th class="py-2 px-3 text-center w-24">계약방법</th>
-              <th class="py-2 px-3 text-right w-28">배정예산</th>
-              <th class="py-2 px-3 text-center w-24">예산구간</th>
-              <th class="py-2 px-3 text-center w-16">상세</th>
+              <th class="py-2 px-3 text-center w-16 whitespace-nowrap">연도</th>
+              <th class="py-2 px-3 text-left w-28 whitespace-nowrap">공고번호</th>
+              <th class="py-2 px-3 text-left whitespace-nowrap">사업명 / 공고명</th>
+              <th class="py-2 px-3 text-left w-40 whitespace-nowrap">수요기관 (지자체)</th>
+              <th class="py-2 px-3 text-center w-24 whitespace-nowrap">계약방법</th>
+              <th class="py-2 px-3 text-right w-28 whitespace-nowrap">배정예산</th>
+              <th class="py-2 px-3 text-center w-24 whitespace-nowrap">예산구간</th>
+              <th class="py-2 px-3 text-center w-16 whitespace-nowrap">상세</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[#e5e8eb]">
@@ -1096,14 +1817,14 @@ function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'und
                   <td class="py-2.5 px-3 text-[#4e5968] truncate max-w-[160px]" title="${p.dminsttNm || p.ntceInsttNm}">
                     ${p.dminsttNm || p.ntceInsttNm || '-'}
                   </td>
-                  <td class="py-2.5 px-3 text-center text-[#64748b] text-[11px]">
+                  <td class="py-2.5 px-3 text-center text-[#64748b] text-[11px] whitespace-nowrap">
                     ${p.cntrctCnclsMthdNm || p.noticeType || '일반경쟁'}
                   </td>
-                  <td class="py-2.5 px-3 text-right font-bold text-[#1543a3]">
+                  <td class="py-2.5 px-3 text-right font-bold text-[#1543a3] whitespace-nowrap">
                     ${formatMoney(budgetVal)}
                   </td>
-                  <td class="py-2.5 px-3 text-center">
-                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${tier.color}">
+                  <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${tier.color} whitespace-nowrap">
                       ${tier.label}
                     </span>
                   </td>
@@ -1211,32 +1932,32 @@ function renderAnalyticsWinnersTable() {
 
     return `
       <tr id="winner-row-${idx}" class="hover:bg-[#f8f9fa] transition-colors border-b border-[#e5e8eb]">
-        <td class="py-2.5 px-3 font-semibold text-[#8b95a1] font-mono text-center">${globalRank}</td>
-        <td class="py-2.5 px-3">
-          <button type="button" onclick="toggleWinnerProjectsInline(${idx}, '${safeWinner}', ${underCount})" class="font-bold text-[#191f28] hover:text-[#1543a3] hover:underline text-left transition-colors flex items-center gap-1.5" title="클릭하여 수주 사업 목록 펼치기">
+        <td class="py-2.5 px-3 font-semibold text-[#8b95a1] font-mono text-center whitespace-nowrap">${globalRank}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap">
+          <button type="button" onclick="toggleWinnerProjectsInline(${idx}, '${safeWinner}', ${underCount})" class="font-bold text-[#191f28] hover:text-[#1543a3] hover:underline text-left transition-colors flex items-center gap-1.5 whitespace-nowrap" title="클릭하여 수주 사업 목록 펼치기">
             <span>${w.winner}</span>
             <span id="winner-expand-arrow-${idx}" class="text-[10px] text-[#8b95a1] font-bold">${isExpanded ? '▲' : '▼'}</span>
           </button>
         </td>
-        <td class="py-2.5 px-3 text-center">
+        <td class="py-2.5 px-3 text-center whitespace-nowrap">
           ${isPublic 
-            ? `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-[#f3f4f6] text-[#4b5563] rounded border border-[#e5e7eb]">공공기관</span>`
-            : `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-[#e6f6f1] text-[#00835f] rounded border border-[#b2e7d7]">민간기업</span>`
+            ? `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-[#f3f4f6] text-[#4b5563] rounded border border-[#e5e7eb] whitespace-nowrap">공공기관</span>`
+            : `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold bg-[#e6f6f1] text-[#00835f] rounded border border-[#b2e7d7] whitespace-nowrap">민간기업</span>`
           }
         </td>
-        <td class="py-2.5 px-3 text-center text-[#191f28] font-semibold">${underCount} 건</td>
-        <td class="py-2.5 px-3 text-right">
-          <span class="font-bold text-[#1543a3]">${formatMoney(underAmount)}</span>
+        <td class="py-2.5 px-3 text-center text-[#191f28] font-semibold whitespace-nowrap">${underCount} 건</td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <span class="font-bold text-[#1543a3] whitespace-nowrap">${formatMoney(underAmount)}</span>
         </td>
-        <td class="py-2.5 px-3 text-right">
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
           ${hasOtherTiers ? `
-            <span class="text-xs text-[#4e5968] font-medium">${w.count}건 / ${formatMoney(w.totalWon)}</span>
+            <span class="text-xs text-[#4e5968] font-medium whitespace-nowrap">${w.count}건 / ${formatMoney(w.totalWon)}</span>
           ` : `
-            <span class="text-xs text-[#8b95a1]">5억미만 전담</span>
+            <span class="text-xs text-[#8b95a1] whitespace-nowrap">5억미만 전담</span>
           `}
         </td>
-        <td class="py-2.5 px-3 text-center">
-          <button type="button" id="btn-expand-winner-${idx}" onclick="toggleWinnerProjectsInline(${idx}, '${safeWinner}', ${underCount})" class="text-[11px] px-2.5 py-1 border ${isExpanded ? 'border-[#4e5968] bg-[#4e5968] text-white' : 'border-[#1543a3] text-[#1543a3] bg-white hover:bg-[#1543a3] hover:text-white'} rounded transition-colors font-medium flex items-center justify-center gap-1 mx-auto">
+        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+          <button type="button" id="btn-expand-winner-${idx}" onclick="toggleWinnerProjectsInline(${idx}, '${safeWinner}', ${underCount})" class="text-[11px] px-2.5 py-1 border ${isExpanded ? 'border-[#4e5968] bg-[#4e5968] text-white' : 'border-[#1543a3] text-[#1543a3] bg-white hover:bg-[#1543a3] hover:text-white'} rounded transition-colors font-medium flex items-center justify-center gap-1 mx-auto whitespace-nowrap">
             <span>${isExpanded ? '목록 접기' : `수주사업 보기 (${underCount}건)`}</span>
             <span class="text-[9px]">${isExpanded ? '▲' : '▼'}</span>
           </button>
@@ -1320,7 +2041,39 @@ function getFilteredProjects() {
  let list = [];
 
  if (projectViewSource === 'live') {
- list = liveBidsData.map(b => ({ ...b, isLiveNotice: true }));
+ list = liveBidsData.map(b => normalizeBid({ ...b, isLiveNotice: true }));
+ if (currentLiveKeywordFilter && currentLiveKeywordFilter !== 'all') {
+   const kwLower = currentLiveKeywordFilter.toLowerCase();
+   list = list.filter(b => {
+     if (Array.isArray(b.searchKeywords) && b.searchKeywords.some(k => k.toLowerCase() === kwLower)) return true;
+     return (b.bidNtceNm || '').toLowerCase().includes(kwLower);
+   });
+ }
+ if (currentLiveEligibilityFilter && currentLiveEligibilityFilter !== 'all') {
+   if (currentLiveEligibilityFilter === 'eligible') {
+     list = list.filter(b => b.companyEligibility?.status === 'eligible');
+   } else if (currentLiveEligibilityFilter === 'eligible_nationwide') {
+     list = list.filter(b => b.companyEligibility?.status === 'eligible' && b.companyEligibility.regionStatus === 'ok_nationwide');
+   } else if (currentLiveEligibilityFilter === 'eligible_gyeonggi') {
+     list = list.filter(b => b.companyEligibility?.status === 'eligible' && (b.companyEligibility.regionStatus === 'ok_sido' || b.companyEligibility.regionStatus === 'ok_sigungu'));
+   } else if (currentLiveEligibilityFilter === 'partial_joint') {
+     list = list.filter(b => b.companyEligibility?.status === 'partial_joint');
+   } else if (currentLiveEligibilityFilter === 'check_doc') {
+     list = list.filter(b => b.companyEligibility?.status === 'check_doc');
+   } else if (currentLiveEligibilityFilter === 'ineligible') {
+     list = list.filter(b => b.companyEligibility?.status === 'ineligible');
+   }
+ }
+ if (currentLiveRegionFilter && currentLiveRegionFilter !== 'all') {
+   if (currentLiveRegionFilter === 'nationwide') {
+     list = list.filter(b => !Array.isArray(b.prtcptPsblRgns) || b.prtcptPsblRgns.length === 0);
+   } else if (currentLiveRegionFilter === 'restricted') {
+     list = list.filter(b => Array.isArray(b.prtcptPsblRgns) && b.prtcptPsblRgns.length > 0);
+   } else if (currentLiveRegionFilter.startsWith('sido:')) {
+     const targetSido = currentLiveRegionFilter.slice(5);
+     list = list.filter(b => Array.isArray(b.prtcptPsblRgns) && b.prtcptPsblRgns.some(r => extractSidoName(r) === targetSido));
+   }
+ }
  if (currentLiveQuickFilter === 'dday3') {
  list = list.filter(b => typeof b.dday === 'number' && b.dday >= 0 && b.dday <= 3);
  } else if (currentLiveQuickFilter === 'small') {
@@ -1331,12 +2084,12 @@ function getFilteredProjects() {
  list = list.filter(b => b.crossMatch && b.crossMatch.matched);
  }
  } else if (projectViewSource === 'past') {
- list = allProjects.map(p => ({ ...p, isLiveNotice: false }));
+ list = allProjects.map(p => normalizeBid({ ...p, isLiveNotice: false }));
  } else {
  // all
  list = [
- ...liveBidsData.map(b => ({ ...b, isLiveNotice: true })),
- ...allProjects.map(p => ({ ...p, isLiveNotice: false }))
+ ...liveBidsData.map(b => normalizeBid({ ...b, isLiveNotice: true })),
+ ...allProjects.map(p => normalizeBid({ ...p, isLiveNotice: false }))
  ];
  }
 
@@ -1378,6 +2131,8 @@ function getFilteredProjects() {
       if (Array.isArray(p.keyThemes)) {
         if (p.keyThemes.some(th => th.toLowerCase().includes(q))) return true;
       }
+      if (Array.isArray(p.prtcptPsblRgns) && p.prtcptPsblRgns.some(r => r.toLowerCase().includes(q))) return true;
+      if (Array.isArray(p.licenseLimits) && p.licenseLimits.some(l => (l.rawName || '').toLowerCase().includes(q))) return true;
 
       return false;
     });
@@ -1391,6 +2146,21 @@ function getFilteredProjects() {
  const yr = Number(currentFilters.year);
  list = list.filter(p => p.isLiveNotice || p.year === yr);
  }
+
+ 
+  if (currentFilters.stage && currentFilters.stage !== '전체') {
+    list = list.filter(p => (p.stageType || '본공고') === currentFilters.stage);
+  }
+
+  if (currentFilters.contractMethod && currentFilters.contractMethod !== '전체') {
+    list = list.filter(p => {
+      const mthd = (p.cntrctCnclsMthdNm || p.noticeType || '').toLowerCase();
+      if (currentFilters.contractMethod === '제한경쟁') return mthd.includes('제한');
+      if (currentFilters.contractMethod === '수의계약') return mthd.includes('수의');
+      if (currentFilters.contractMethod === '일반/협상') return mthd.includes('일반') || mthd.includes('협상');
+      return true;
+    });
+  }
 
  if (currentFilters.bookmarkOnly) {
  list = list.filter(p => bookmarks.has(p.bidNtceNo));
@@ -1420,6 +2190,7 @@ function renderProjectsList() {
 
  document.getElementById('search-filtered-count').innerText = totalFilteredCount.toLocaleString();
  document.getElementById('search-filtered-budget').innerText = formatMoney(totalFilteredBudget);
+ updateActiveFiltersSummary(totalFilteredCount);
 
  const emptyState = document.getElementById('empty-state');
  const tableContainer = document.getElementById('table-view-container');
@@ -1454,29 +2225,37 @@ function renderProjectsList() {
 
  let statusBadge = '';
  if (p.isLiveNotice) {
- if (typeof p.dday === 'number' && p.dday <= 1 && p.dday >= 0) {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">${p.ddayText}</span>`;
- } else if (typeof p.dday === 'number' && p.dday <= 3 && p.dday >= 0) {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">${p.ddayText}</span>`;
+   if (typeof p.dday === 'number' && p.dday <= 1 && p.dday >= 0) {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">${p.ddayText}</span>`;
+   } else if (typeof p.dday === 'number' && p.dday <= 3 && p.dday >= 0) {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">${p.ddayText}</span>`;
+   } else {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-100 text-cyan-800 border border-cyan-300">${p.ddayText}</span>`;
+   }
  } else {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-100 text-cyan-800 border border-cyan-300">${p.ddayText}</span>`;
+   statusBadge = p.isSuccessBidded
+     ? `<span class="px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 rounded-full">낙찰완료</span>`
+     : `<span class="px-2 py-0.5 text-[10px] font-medium bg-slate-100 text-slate-600 rounded-full">개찰완료</span>`;
  }
- } else {
- statusBadge = p.isSuccessBidded
- ? `<span class="px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 rounded-full">낙찰완료</span>`
- : `<span class="px-2 py-0.5 text-[10px] font-medium bg-slate-100 text-slate-600 rounded-full">개찰완료</span>`;
- }
+
+ // 공고 단계 배지 (본공고 vs 사전규격)
+ const stageBadge = (p.stageType === '사전규격')
+   ? `<span class="px-1.5 py-0.5 rounded font-bold text-[9px] bg-[#fff4e6] text-[#d9480f] border border-[#ffd8a8] whitespace-nowrap">사전규격</span>`
+   : `<span class="px-1.5 py-0.5 rounded font-bold text-[9px] bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap">본공고</span>`;
 
  const livePill = p.isLiveNotice
- ? `<span class="px-1.5 py-0.2 rounded bg-cyan-600 text-white font-bold text-[9px]">LIVE</span>`
- : `<span class="px-1.5 py-0.2 rounded bg-slate-600 text-white font-bold text-[9px]">${p.year ? p.year + '년' : '실적'}</span>`;
+   ? `<span class="px-1.5 py-0.5 rounded bg-cyan-600 text-white font-bold text-[9px] whitespace-nowrap">접수중</span>`
+   : `<span class="px-1.5 py-0.5 rounded bg-slate-600 text-white font-bold text-[9px] whitespace-nowrap">${p.year ? p.year + '년' : '실적'}</span>`;
 
-    const matchPill = p.crossMatch && p.crossMatch.matched
-      ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 font-bold text-[9px]" title="전년도 수주사: ${p.crossMatch.incumbentCompany}">전년: ${p.crossMatch.incumbentCompany ? p.crossMatch.incumbentCompany.slice(0, 6) : '전년매칭'}</span>`
-      : '';
-    const winnerBadge = p.succBidCorp
-      ? `<span class="ml-1.5 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#b2e7d7]">수주: ${p.succBidCorp}</span>`
-      : '';
+ const matchPill = p.crossMatch && p.crossMatch.matched
+   ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 font-bold text-[9px]" title="전년도 수주사: ${p.crossMatch.incumbentCompany}">전년: ${p.crossMatch.incumbentCompany ? p.crossMatch.incumbentCompany.slice(0, 6) : '전년매칭'}</span>`
+   : '';
+ const winnerBadge = p.succBidCorp
+   ? `<span class="ml-1.5 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#b2e7d7]">수주: ${p.succBidCorp}</span>`
+   : '';
+
+ // 입찰자격 요약 박스 (실시간: 조달청 공식 OpenAPI 원천 데이터 / 과거 실적: 공고서참조)
+  const restrictedBox = renderLiveQualificationBox(p, false);
 
  return `
  <tr class="hover:bg-[#f4f8fe] transition-colors cursor-pointer" onclick="openDetailModalById('${p.bidNtceNo}')">
@@ -1486,10 +2265,11 @@ function renderProjectsList() {
  </button>
  </td>
  <td class="py-3 px-4 whitespace-nowrap">
- <div class="flex items-center space-x-1 mb-0.5">
+ <div class="flex items-center space-x-1 mb-1">
+ ${stageBadge}
  ${livePill}
- <span class="font-mono text-xs text-slate-600 font-bold">${p.bidNtceNo}</span>
  </div>
+ <div class="font-mono text-xs text-slate-600 font-bold">${p.bidNtceNo}</div>
  <span class="text-[11px] text-slate-400">${p.bidNtceDt ? p.bidNtceDt.substring(0, 10) : ''}</span>
  </td>
  <td class="py-3 px-4">
@@ -1498,6 +2278,7 @@ function renderProjectsList() {
  <span class="font-bold text-slate-800 hover:text-amber-600 transition-colors line-clamp-1">${p.bidNtceNm}</span>
  ${matchPill} ${winnerBadge}
  </div>
+ ${restrictedBox}
  <div class="flex items-center space-x-1.5">
  ${(p.keyThemes || []).slice(0, 3).map(th => `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">${th}</span>`).join('')}
  ${p.bidClseDt ? `<span class="text-[10px] text-rose-500 font-medium">마감: ${p.bidClseDt.substring(5, 16)}</span>` : ''}
@@ -1528,22 +2309,26 @@ function renderProjectsList() {
 
  let statusBadge = '';
  if (p.isLiveNotice) {
- if (typeof p.dday === 'number' && p.dday <= 1 && p.dday >= 0) {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">${p.ddayText}</span>`;
- } else if (typeof p.dday === 'number' && p.dday <= 3 && p.dday >= 0) {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">${p.ddayText}</span>`;
+   if (typeof p.dday === 'number' && p.dday <= 1 && p.dday >= 0) {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">${p.ddayText}</span>`;
+   } else if (typeof p.dday === 'number' && p.dday <= 3 && p.dday >= 0) {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">${p.ddayText}</span>`;
+   } else {
+     statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-100 text-cyan-800 border border-cyan-300">${p.ddayText}</span>`;
+   }
  } else {
- statusBadge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-100 text-cyan-800 border border-cyan-300">${p.ddayText}</span>`;
- }
- } else {
- statusBadge = p.isSuccessBidded
- ? `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full">낙찰완료</span>`
- : `<span class="px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">개찰완료</span>`;
+   statusBadge = p.isSuccessBidded
+     ? `<span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full">낙찰완료</span>`
+     : `<span class="px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">개찰완료</span>`;
  }
 
+ const stageBadge = (p.stageType === '사전규격')
+   ? `<span class="px-1.5 py-0.5 rounded font-bold text-[9px] bg-[#fff4e6] text-[#d9480f] border border-[#ffd8a8] whitespace-nowrap">사전규격</span>`
+   : `<span class="px-1.5 py-0.5 rounded font-bold text-[9px] bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap">본공고</span>`;
+
  const livePill = p.isLiveNotice
- ? `<span class="px-1.5 py-0.2 rounded bg-cyan-600 text-white font-bold text-[10px]">LIVE 접수중</span>`
- : `<span class="px-1.5 py-0.2 rounded bg-slate-600 text-white font-bold text-[10px]">${p.year ? p.year + '년 실적' : '과거 실적'}</span>`;
+   ? `<span class="px-1.5 py-0.5 rounded bg-cyan-600 text-white font-bold text-[10px] whitespace-nowrap">접수중</span>`
+   : `<span class="px-1.5 py-0.5 rounded bg-slate-600 text-white font-bold text-[10px] whitespace-nowrap">${p.year ? p.year + '년 실적' : '과거 실적'}</span>`;
 
  const matchBox = (p.isLiveNotice && p.crossMatch && p.crossMatch.matched)
     ? `<div class="mt-2 p-2 bg-indigo-50 border border-indigo-200/80 rounded-xl text-[11px] text-indigo-900 leading-snug">
@@ -1556,11 +2341,15 @@ function renderProjectsList() {
       </div>`
     : '';
 
+ // 모바일 입찰자격 요약 박스 (실시간: 조달청 공식 OpenAPI 원천 데이터 / 과거 실적: 공고서참조)
+  const restrictedCardBox = renderLiveQualificationBox(p, true);
+
  return `
  <div onclick="openDetailModalById('${p.bidNtceNo}')" class="gov-card p-4 transition-all cursor-pointer flex flex-col justify-between ${p.isLiveNotice ? 'border-t-2 border-t-[#1543a3]' : ''}">
  <div>
  <div class="flex items-center justify-between mb-2">
  <div class="flex items-center space-x-1.5 flex-wrap gap-1">
+ ${stageBadge}
  ${livePill}
  <span class="px-2 py-0.5 text-[10px] font-bold rounded-md border ${tier.color}">${tier.label}</span>
  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded ${color.bg} ${color.text}">${p.category}</span>
@@ -1581,17 +2370,13 @@ function renderProjectsList() {
  ${p.bidClseDt ? `<span class="text-rose-500 text-[11px] font-semibold">마감: ${p.bidClseDt.substring(5, 16)}</span>` : ''}
  </div>
 
+ ${restrictedCardBox}
  ${matchBox}
  </div>
 
- <div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between">
- <div>
- <span class="text-[10px] text-slate-400 block">배정예산</span>
- <span class="text-base font-bold text-[#1543a3]">${formatMoney(p.assignBdgtAmt)}</span>
- </div>
- <div>
- ${statusBadge}
- </div>
+ <div class="pt-2 border-t border-slate-100 flex items-center justify-between mt-2">
+ <span class="text-xs text-slate-400">배정예산</span>
+ <span class="text-sm font-bold text-[#1543a3]">${formatMoney(p.assignBdgtAmt)}</span>
  </div>
  </div>
  `;
@@ -1641,6 +2426,29 @@ function toggleUnder500MOnly() {
  if (txtEl) txtEl.innerText = '5억 미만 전용 필터 적용 중';
  if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('under500');
  }
+}
+
+
+function filterStage(stage) {
+  currentFilters.stage = stage;
+  document.querySelectorAll('.filter-stage-chip').forEach(btn => {
+    const isTarget = btn.getAttribute('data-stage') === stage;
+    btn.classList.toggle('active', isTarget);
+    btn.classList.toggle('font-semibold', isTarget);
+  });
+  pagination.page = 1;
+  renderProjectsList();
+}
+
+function filterContractMethod(mthd) {
+  currentFilters.contractMethod = mthd;
+  document.querySelectorAll('.filter-contract-chip').forEach(btn => {
+    const isTarget = btn.getAttribute('data-contract') === mthd;
+    btn.classList.toggle('active', isTarget);
+    btn.classList.toggle('font-semibold', isTarget);
+  });
+  pagination.page = 1;
+  renderProjectsList();
 }
 
 function filterCategory(cat) {
@@ -1768,7 +2576,8 @@ function openDetailModalById(bidNtceNo) {
  if (p) openDetailModal({ ...p, isLiveNotice: false });
 }
 
-function openDetailModal(p) {
+function openDetailModal(rawP) {
+  const p = normalizeBid(rawP);
  selectedProject = p;
  const modal = document.getElementById('modal-project-detail');
  if (!modal) return;
@@ -1777,7 +2586,16 @@ function openDetailModal(p) {
  const color = CATEGORY_COLORS[p.category] || CATEGORY_COLORS['기타'];
 
  document.getElementById('modal-title').innerText = p.bidNtceNm;
- document.getElementById('modal-tier-badge').innerText = tier.label;
+ 
+  const stageEl = document.getElementById('modal-stage-badge');
+  if (stageEl) {
+    stageEl.innerText = p.stageType || '본공고';
+    stageEl.className = (p.stageType === '사전규격')
+      ? 'px-2 py-0.5 text-xs font-bold rounded bg-[#fff4e6] text-[#d9480f] border border-[#ffd8a8] whitespace-nowrap shrink-0'
+      : 'px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0';
+  }
+
+  document.getElementById('modal-tier-badge').innerText = tier.label;
  document.getElementById('modal-tier-badge').className = `px-2 py-0.5 text-xs font-bold rounded-full ${tier.color}`;
  document.getElementById('modal-category-badge').innerText = p.category;
  document.getElementById('modal-category-badge').className = `px-2 py-0.5 text-xs font-semibold rounded-full ${color.bg} ${color.text}`;
@@ -1852,6 +2670,28 @@ function openDetailModal(p) {
  winnerBox.classList.add('hidden');
  }
  }
+
+ const licBox = document.getElementById('modal-licenses-box');
+  const licContainer = document.getElementById('modal-licenses');
+  if (licBox && licContainer) {
+    if (p.isLiveNotice) {
+      licBox.classList.remove('hidden');
+      licContainer.innerHTML = renderDetailQualificationTable(p);
+    } else if ((p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) || (p.noticeType && p.noticeType.includes('제한'))) {
+      licBox.classList.remove('hidden');
+      licContainer.innerHTML = `
+        <div class="w-full p-3 bg-[#f8f9fa] border border-[#ced4da] rounded text-xs space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-white rounded border border-[#e5e8eb] text-xs">
+            <div><span class="font-bold text-[#495057]">업종제한:</span> <span class="text-[#1543a3] font-bold">공고서참조</span></div>
+            <div><span class="font-bold text-[#087f5b]">필요직생:</span> <span class="text-[#087f5b] font-bold">공고서참조</span></div>
+          </div>
+          <p class="text-[11px] text-[#6c757d]">※ 과거 계약완료 실적은 상단 첨부서류 또는 나라장터 공고문 원문에서 상세 참가자격을 확인하시기 바랍니다.</p>
+        </div>
+      `;
+    } else {
+      licBox.classList.add('hidden');
+    }
+  }
 
  const themesContainer = document.getElementById('modal-themes');
  if (themesContainer) {
@@ -2130,80 +2970,78 @@ async function renderRecurringPage() {
 }
 
 function setRecurringBudgetMode(mode) {
- currentRecurringBudgetMode = mode;
+  currentRecurringBudgetMode = mode;
 
- const btnUnder500 = document.getElementById('btn-rec-mode-under500');
- const btnAll = document.getElementById('btn-rec-mode-all');
- const tierEl = document.getElementById('rec-select-tier');
- const badgeEl = document.getElementById('rec-current-mode-badge');
+  const btnUnder500 = document.getElementById('btn-rec-mode-under500');
+  const btnAll = document.getElementById('btn-rec-mode-all');
+  const tierEl = document.getElementById('rec-select-tier');
+  const badgeEl = document.getElementById('rec-current-mode-badge');
 
- if (mode === 'under500') {
- if (btnUnder500) {
- btnUnder500.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-emerald-600 text-white flex items-center space-x-1.5';
- }
- if (btnAll) {
- btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5';
- }
- if (tierEl && (tierEl.value === '전체' || tierEl.value === '5억 이상')) {
- tierEl.value = '5억 미만';
- }
- if (badgeEl) {
- badgeEl.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold';
- badgeEl.innerHTML = '현재: <strong>5억 미만 중점 계속사업 (37건)</strong> 표시 중';
- }
- } else {
- if (btnUnder500) {
- btnUnder500.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5';
- }
- if (btnAll) {
- btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-slate-900 text-white flex items-center space-x-1.5';
- }
- if (tierEl && tierEl.value === '5억 미만') {
- tierEl.value = '전체';
- }
- if (badgeEl) {
- badgeEl.className = 'text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold';
- badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
- }
- }
+  const activeClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center';
+  const inactiveClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center';
 
- updateRecurringKpis();
- applyRecurringFilters();
+  if (mode === 'under500') {
+    if (btnUnder500) btnUnder500.className = activeClass;
+    if (btnAll) btnAll.className = inactiveClass;
+    if (tierEl && (tierEl.value === '전체' || tierEl.value === '5억 이상')) {
+      tierEl.value = '5억 미만';
+    }
+    if (badgeEl) {
+      badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
+      badgeEl.innerHTML = '현재: <strong>5억 미만 계속사업 (37건)</strong> 표시 중';
+    }
+  } else {
+    if (btnUnder500) btnUnder500.className = inactiveClass;
+    if (btnAll) btnAll.className = activeClass;
+    if (tierEl && tierEl.value === '5억 미만') {
+      tierEl.value = '전체';
+    }
+    if (badgeEl) {
+      badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
+      badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
+    }
+  }
+
+  updateRecurringKpis();
+  applyRecurringFilters();
 }
 
 function onRecurringTierChange() {
- const tierEl = document.getElementById('rec-select-tier');
- if (!tierEl) return;
- const val = tierEl.value;
+  const tierEl = document.getElementById('rec-select-tier');
+  if (!tierEl) return;
+  const val = tierEl.value;
 
- if (val === '5억 미만') {
- currentRecurringBudgetMode = 'under500';
- } else if (val === '전체' || val === '5억 이상') {
- currentRecurringBudgetMode = 'all';
- }
+  if (val === '5억 미만') {
+    currentRecurringBudgetMode = 'under500';
+  } else if (val === '전체' || val === '5억 이상') {
+    currentRecurringBudgetMode = 'all';
+  }
 
- const btnUnder500 = document.getElementById('btn-rec-mode-under500');
- const btnAll = document.getElementById('btn-rec-mode-all');
- const badgeEl = document.getElementById('rec-current-mode-badge');
+  const btnUnder500 = document.getElementById('btn-rec-mode-under500');
+  const btnAll = document.getElementById('btn-rec-mode-all');
+  const badgeEl = document.getElementById('rec-current-mode-badge');
 
- if (currentRecurringBudgetMode === 'under500') {
- if (btnUnder500) btnUnder500.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-emerald-600 text-white flex items-center space-x-1.5';
- if (btnAll) btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5';
- if (badgeEl) {
- badgeEl.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold';
- badgeEl.innerHTML = '현재: <strong>5억 미만 중점 계속사업 (37건)</strong> 표시 중';
- }
- } else {
- if (btnUnder500) btnUnder500.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5';
- if (btnAll) btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-slate-900 text-white flex items-center space-x-1.5';
- if (badgeEl) {
- badgeEl.className = 'text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold';
- badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
- }
- }
+  const activeClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center';
+  const inactiveClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center';
 
- updateRecurringKpis();
- applyRecurringFilters();
+  if (currentRecurringBudgetMode === 'under500') {
+    if (btnUnder500) btnUnder500.className = activeClass;
+    if (btnAll) btnAll.className = inactiveClass;
+    if (badgeEl) {
+      badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
+      badgeEl.innerHTML = '현재: <strong>5억 미만 계속사업 (37건)</strong> 표시 중';
+    }
+  } else {
+    if (btnUnder500) btnUnder500.className = inactiveClass;
+    if (btnAll) btnAll.className = activeClass;
+    if (badgeEl) {
+      badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
+      badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
+    }
+  }
+
+  updateRecurringKpis();
+  applyRecurringFilters();
 }
 
 function updateRecurringKpis() {
@@ -2770,7 +3608,7 @@ function exportRecurringToExcel() {
 
 
 // ============================================================================
-// 실시간 라이브 입찰공고 & 과거 수주 실적 통합 관제 모듈
+// 실시간 입찰공고 & 과거 수주 실적 통합 관제 모듈
 // ============================================================================
 
 async function fetchLiveBids(force = false) {
@@ -2779,7 +3617,7 @@ async function fetchLiveBids(force = false) {
  const res = await fetch(url);
  if (res.ok) {
  const data = await res.json();
- liveBidsData = data.data || [];
+ liveBidsData = (data.data || []).map(normalizeBid);
  const summary = data.summary || {};
 
  // 상단 배너 뱃지 업데이트
@@ -2790,7 +3628,7 @@ async function fetchLiveBids(force = false) {
  const bCombined = document.getElementById('badge-all-combined-count');
  if (bCombined) bCombined.innerText = liveBidsData.length + allProjects.filter(p => (p.assignBdgtAmt || 0) < 500000000).length;
 
- // 라이브 서머리 스트립 업데이트
+ // 공고 요약 서머리 스트립 업데이트
  const sCount = document.getElementById('strip-live-count');
  if (sCount) sCount.innerText = summary.totalLiveCount || liveBidsData.length;
  const sBudget = document.getElementById('strip-live-budget');
@@ -2811,9 +3649,72 @@ async function fetchLiveBids(force = false) {
  if (pSingle) pSingle.innerText = liveBidsData.filter(b => (b.assignBdgtAmt || 0) >= 100000000 && (b.assignBdgtAmt || 0) <= 300000000).length;
  const pMatched = document.getElementById('badge-live-pill-matched');
  if (pMatched) pMatched.innerText = liveBidsData.filter(b => b.crossMatch && b.crossMatch.matched).length;
+
+ // 검색 키워드별 칩 카운트 업데이트
+ const kwAll = document.getElementById('badge-live-kw-all');
+ if (kwAll) kwAll.innerText = liveBidsData.length;
+ LIVE_SEARCH_KEYWORDS.forEach(kw => {
+   const el = document.getElementById(`badge-live-kw-${kw}`);
+   if (el) {
+     const kwLower = kw.toLowerCase();
+     el.innerText = liveBidsData.filter(b =>
+       (Array.isArray(b.searchKeywords) && b.searchKeywords.some(k => k.toLowerCase() === kwLower)) ||
+       (b.bidNtceNm || '').toLowerCase().includes(kwLower)
+     ).length;
+   }
+ });
+
+ // 지역제한 필터 카운트 및 시·도 드롭다운 업데이트
+ // 자사 업등록 코드 대조 집계 뱃지 업데이트
+ const es = summary.eligibilitySummary || {
+   total: liveBidsData.length,
+   eligible: liveBidsData.filter(b => b.companyEligibility?.status === 'eligible').length,
+   eligibleNationwide: liveBidsData.filter(b => b.companyEligibility?.status === 'eligible' && !b.companyEligibility.hasRegionLimit).length,
+   eligibleGyeonggi: liveBidsData.filter(b => b.companyEligibility?.status === 'eligible' && (b.companyEligibility.regionStatus === 'ok_sido' || b.companyEligibility.regionStatus === 'ok_sigungu')).length,
+   partialJoint: liveBidsData.filter(b => b.companyEligibility?.status === 'partial_joint').length,
+   checkDoc: liveBidsData.filter(b => b.companyEligibility?.status === 'check_doc').length,
+   ineligible: liveBidsData.filter(b => b.companyEligibility?.status === 'ineligible').length
+ };
+ const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+ setTxt('badge-elig-all', es.total);
+ setTxt('badge-elig-eligible', es.eligible);
+ setTxt('badge-elig-chip-all', es.total);
+ setTxt('badge-elig-chip-eligible', es.eligible);
+ setTxt('badge-elig-chip-eligible-nat', es.eligibleNationwide);
+ setTxt('badge-elig-chip-eligible-gg', es.eligibleGyeonggi);
+ setTxt('badge-elig-chip-partial', es.partialJoint);
+ setTxt('badge-elig-chip-checkdoc', es.checkDoc);
+ setTxt('badge-elig-chip-ineligible', es.ineligible);
+ if (summary.companyLicenses) {
+   renderCompanyLicenseDrawer(summary.companyLicenses, summary.companyDirectProducts);
+ }
+
+ const rAll = document.getElementById('badge-live-rgn-all');
+ const rNat = document.getElementById('badge-live-rgn-nationwide');
+ const rRes = document.getElementById('badge-live-rgn-restricted');
+ const restrictedCount = liveBidsData.filter(b => Array.isArray(b.prtcptPsblRgns) && b.prtcptPsblRgns.length > 0).length;
+ if (rAll) rAll.innerText = liveBidsData.length;
+ if (rNat) rNat.innerText = liveBidsData.length - restrictedCount;
+ if (rRes) rRes.innerText = restrictedCount;
+
+ const sidoMap = {};
+ liveBidsData.forEach(b => {
+   const sidos = Array.from(new Set((b.prtcptPsblRgns || []).map(extractSidoName).filter(Boolean)));
+   sidos.forEach(s => { sidoMap[s] = (sidoMap[s] || 0) + 1; });
+ });
+ const rgnSelect = document.getElementById('select-live-region');
+ if (rgnSelect) {
+   const prevVal = rgnSelect.value;
+   const sortedSidos = Object.entries(sidoMap).sort((a, b) => b[1] - a[1]);
+   rgnSelect.innerHTML = '<option value="all">시·도 지역 선택 (전체)</option>' +
+     sortedSidos.map(([s, cnt]) => `<option value="sido:${s}">${s} (${cnt}건)</option>`).join('');
+   if (prevVal && Array.from(rgnSelect.options).some(o => o.value === prevVal)) {
+     rgnSelect.value = prevVal;
+   }
+ }
  }
  } catch (err) {
- console.error('실시간 라이브 공고 로드 실패:', err);
+ console.error('실시간 공고 로드 실패:', err);
  }
 }
 
@@ -2839,28 +3740,140 @@ function setProjectViewSource(source) {
  const btnAll = document.getElementById('btn-project-mode-all');
  const liveStrip = document.getElementById('live-bids-summary-strip');
  const liveChips = document.getElementById('live-quick-filters');
+ const liveKwChips = document.getElementById('live-keyword-filters');
+ const liveRgnChips = document.getElementById('live-region-filters');
+ const liveEligBar = document.getElementById('live-eligibility-bar');
+ const liveEligDetailBlock = document.getElementById('live-elig-detail-block');
+ const yearFilterRow = document.getElementById('project-year-filters');
 
  // 버튼 스타일 초기화
- [btnLive, btnPast, btnAll].forEach(b => {
- if (b) {
- b.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all flex items-center space-x-1.5';
+ const activeClass = 'py-2 px-1 sm:px-3 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white text-center';
+  const inactiveClass = 'py-2 px-1 sm:px-3 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all text-center';
+
+  if (btnLive) btnLive.className = source === 'live' ? activeClass : inactiveClass;
+  if (btnPast) btnPast.className = source === 'past' ? activeClass : inactiveClass;
+  if (btnAll) btnAll.className = source === 'all' ? activeClass : inactiveClass;
+
+  if (source === 'live') {
+    if (liveStrip) liveStrip.classList.remove('hidden');
+    if (liveChips) liveChips.classList.remove('hidden');
+    if (liveKwChips) liveKwChips.classList.remove('hidden');
+    if (liveRgnChips) liveRgnChips.classList.remove('hidden');
+    if (liveEligBar) liveEligBar.classList.remove('hidden');
+    if (liveEligDetailBlock) liveEligDetailBlock.classList.remove('hidden');
+    if (yearFilterRow) yearFilterRow.classList.add('hidden');
+  } else if (source === 'past') {
+    if (liveStrip) liveStrip.classList.add('hidden');
+    if (liveChips) liveChips.classList.add('hidden');
+    if (liveKwChips) liveKwChips.classList.add('hidden');
+    if (liveRgnChips) liveRgnChips.classList.add('hidden');
+    if (liveEligBar) liveEligBar.classList.add('hidden');
+    if (liveEligDetailBlock) liveEligDetailBlock.classList.add('hidden');
+    if (yearFilterRow) yearFilterRow.classList.remove('hidden');
+  } else {
+    if (liveStrip) liveStrip.classList.remove('hidden');
+    if (liveChips) liveChips.classList.remove('hidden');
+    if (liveKwChips) liveKwChips.classList.add('hidden');
+    if (liveRgnChips) liveRgnChips.classList.add('hidden');
+    if (liveEligBar) liveEligBar.classList.add('hidden');
+    if (liveEligDetailBlock) liveEligDetailBlock.classList.add('hidden');
+    if (yearFilterRow) yearFilterRow.classList.remove('hidden');
+  }
+
+ pagination.page = 1;
+ renderProjectsList();
+}
+
+function setLiveEligibilityFilter(mode) {
+ currentLiveEligibilityFilter = mode;
+
+ // 상단 2단 메인 토글(전체 사업 vs 지원 가능 사업) 스타일 갱신
+ const btnAll = document.getElementById('btn-elig-main-all');
+ const btnElig = document.getElementById('btn-elig-main-eligible');
+ const isEligibleGroup = (mode === 'eligible' || mode === 'eligible_nationwide' || mode === 'eligible_gyeonggi');
+ if (btnAll && btnElig) {
+  if (mode === 'all') {
+   btnAll.className = 'px-3 py-1.5 rounded text-xs font-bold bg-[#1543a3] text-white transition-all whitespace-nowrap text-center';
+   btnElig.className = 'px-3 py-1.5 rounded text-xs font-semibold text-[#00835f] hover:bg-white transition-all whitespace-nowrap text-center';
+  } else if (isEligibleGroup) {
+   btnAll.className = 'px-3 py-1.5 rounded text-xs font-medium text-[#495057] hover:bg-white transition-all whitespace-nowrap text-center';
+   btnElig.className = 'px-3 py-1.5 rounded text-xs font-bold bg-[#00835f] text-white transition-all whitespace-nowrap text-center';
+  } else {
+   btnAll.className = 'px-3 py-1.5 rounded text-xs font-medium text-[#495057] hover:bg-white transition-all whitespace-nowrap text-center';
+   btnElig.className = 'px-3 py-1.5 rounded text-xs font-semibold text-[#00835f] hover:bg-white transition-all whitespace-nowrap text-center';
+  }
  }
+
+ // 세부 상태 칩 스타일 갱신
+ document.querySelectorAll('.elig-chip').forEach(btn => {
+  const m = btn.getAttribute('data-elig-mode');
+  const isAct = m === mode;
+  btn.classList.toggle('active', isAct);
+  if (isAct) {
+   if (m === 'eligible' || m === 'eligible_nationwide' || m === 'eligible_gyeonggi') {
+    btn.className = 'elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-bold border border-[#00835f] bg-[#00835f] text-white';
+   } else if (m === 'ineligible') {
+    btn.className = 'elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-bold border border-[#c92a2a] bg-[#c92a2a] text-white';
+   } else if (m === 'partial_joint') {
+    btn.className = 'elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-bold border border-[#d97706] bg-[#d97706] text-white';
+   } else {
+    btn.className = 'elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]';
+   }
+  } else {
+   if (m === 'eligible') {
+    btn.className = 'elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#b2e7d7] bg-[#e6f6f1] text-[#00835f] font-semibold';
+   } else {
+    btn.className = 'elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]';
+   }
+  }
  });
 
- if (source === 'live') {
- if (btnLive) btnLive.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm bg-cyan-600 text-white flex items-center space-x-1.5';
- if (liveStrip) liveStrip.classList.remove('hidden');
- if (liveChips) liveChips.classList.remove('hidden');
- } else if (source === 'past') {
- if (btnPast) btnPast.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm bg-amber-600 text-white flex items-center space-x-1.5';
- if (liveStrip) liveStrip.classList.add('hidden');
- if (liveChips) liveChips.classList.add('hidden');
- } else {
- if (btnAll) btnAll.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm bg-slate-700 text-white flex items-center space-x-1.5';
- if (liveStrip) liveStrip.classList.remove('hidden');
- if (liveChips) liveChips.classList.remove('hidden');
- }
+ pagination.page = 1;
+ renderProjectsList();
+}
 
+function setLiveRegionFilter(mode) {
+ currentLiveRegionFilter = mode;
+ const sel = document.getElementById('select-live-region');
+ if (sel && !mode.startsWith('sido:')) sel.value = 'all';
+ document.querySelectorAll('.live-rgn-chip').forEach(btn => {
+  const isAct = btn.getAttribute('data-live-rgn') === mode;
+  btn.classList.toggle('active', isAct);
+  if (isAct) {
+   btn.className = 'live-rgn-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]';
+  } else {
+   btn.className = 'live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]';
+  }
+ });
+ pagination.page = 1;
+ renderProjectsList();
+}
+
+function setLiveRegionSelect(val) {
+ if (!val || val === 'all') {
+  setLiveRegionFilter('all');
+  return;
+ }
+ currentLiveRegionFilter = val;
+ document.querySelectorAll('.live-rgn-chip').forEach(btn => {
+  btn.classList.remove('active');
+  btn.className = 'live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]';
+ });
+ pagination.page = 1;
+ renderProjectsList();
+}
+
+function setLiveKeywordFilter(kw) {
+ currentLiveKeywordFilter = kw;
+ document.querySelectorAll('.live-kw-chip').forEach(btn => {
+  const isAct = btn.getAttribute('data-live-kw') === kw;
+  btn.classList.toggle('active', isAct);
+  if (isAct) {
+   btn.className = 'live-kw-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]';
+  } else {
+   btn.className = 'live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]';
+  }
+ });
  pagination.page = 1;
  renderProjectsList();
 }
@@ -2922,7 +3935,7 @@ async function executeOpenApiRefresh() {
  headers: { 'Content-Type': 'application/json' },
  body: JSON.stringify({
  serviceKey: serviceKey || undefined,
- keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보',
+ keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보,도로대장,GIS,지하시설물',
  maxPages: parseInt(document.getElementById('select-openapi-pages')?.value || '3', 10)
  })
  });
@@ -2996,7 +4009,7 @@ async function loadModalAttachments(noticeNo, ord = '000') {
  <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeColor} shrink-0">${f.docType}</span>
  <span class="truncate text-xs font-medium text-slate-800" title="${f.fileName}">${f.fileName}</span>
  </div>
- <a href="${f.fileUrl}" target="_blank" download class="px-2.5 py-1 text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition-colors shrink-0 flex items-center space-x-1 shadow-2xs">
+ <a href="${f.fileUrl}" target="_blank" download class="px-2.5 py-1 text-[11px] font-bold bg-[#1543a3] hover:bg-[#0f3282] text-white rounded transition-colors shrink-0 flex items-center space-x-1 font-bold text-xs px-3 py-1.5">
  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
  <span>다운로드</span>
  </a>

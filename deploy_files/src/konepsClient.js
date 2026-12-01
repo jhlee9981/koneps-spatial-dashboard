@@ -12,11 +12,12 @@
 
 const DEFAULT_SERVICE_KEY = process.env.KONEPS_API_KEY || "";
 const BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
+const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물"];
 
 function inferCategory(title) {
   const t = title || "";
   if (/디지털트윈|3차원|3D|실감모형|LOD|가상공간/.test(t)) return "디지털트윈/융합";
-  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지하매설물|지하시설물/.test(t)) return "DB/데이터구축";
+  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지하매설물|지하시설물|도로대장/.test(t)) return "DB/데이터구축";
   if (/유지보수|유지관리|운영|위탁운영|모니터링|헬프데스크/.test(t)) return "유지보수/운영";
   if (/연구|기획|전략|ISP|실태조사|방안|평가|타당성/.test(t)) return "기획/연구/ISP";
   return "시스템/SW구축";
@@ -33,9 +34,12 @@ function inferOrgType(instName) {
 function inferKeyThemes(title) {
   const themes = [];
   const map = {
+    "공간정보": /공간정보/,
+    "도로대장": /도로대장|도로관리|도로시설물/,
+    "GIS": /gis|지리정보/i,
     "디지털트윈": /디지털트윈|가상도시/,
     "3D/3차원": /3차원|3D|LOD/,
-    "지하시설물": /지하공간|지하시설물|상하수도|가스배관/,
+    "지하시설물": /지하공간|지하시설물|지하매설물|상하수도|가스배관/,
     "지적재조사": /지적|연속지적/,
     "수치지도": /수치지도|국가기본도/,
     "클라우드": /클라우드|네이티브/,
@@ -100,12 +104,22 @@ function generateDateRanges(beginDateStr, endDateStr) {
   return ranges;
 }
 
+function isValidKeywordMatch(title, kw) {
+  if (!title || !kw) return true;
+  if (kw.toUpperCase() === "GIS") {
+    // DGIST, GIST, LOGIS, REGIST 등 영문 단어 일부 오매칭 제외 (GIS 단독, GISDB, 한글·기호 인접만 허용)
+    return /(^|[^A-Za-z])GIS(DB|[^A-Za-z]|$)/i.test(title);
+  }
+  return true;
+}
+
 /**
- * 1. 실시간 공고 목록 조회 (02 오퍼레이션 병렬 고속 수신)
+ * 1. 실시간 공고 목록 조회 (02 오퍼레이션 다중 키워드 병렬 고속 수신)
  */
 async function fetchKonepsBids({
   serviceKey = DEFAULT_SERVICE_KEY,
-  keyword = "공간정보",
+  keyword = null,
+  keywords = null,
   beginDate = null,
   endDate = null,
   maxPages = 1
@@ -115,8 +129,19 @@ async function fetchKonepsBids({
     console.warn('⚠️ KONEPS_API_KEY 환경변수가 설정되지 않아 실시간 OpenAPI 조회를 건너뜁니다.');
     return [];
   }
-  const allItems = [];
-  const seenNoticeNos = new Set();
+
+  // 다중 키워드 정규화 (배열 또는 쉼표 구분 문자열 지원)
+  let keywordList = [];
+  if (Array.isArray(keywords) && keywords.length > 0) {
+    keywordList = keywords;
+  } else if (typeof keyword === "string" && keyword.trim()) {
+    keywordList = keyword.split(",").map(k => k.trim()).filter(Boolean);
+  } else {
+    keywordList = [...DEFAULT_SEARCH_KEYWORDS];
+  }
+  keywordList = Array.from(new Set(keywordList));
+
+  const itemMap = new Map();
   
   // 02 서비스 엔드포인트
   const operations = [
@@ -129,63 +154,73 @@ async function fetchKonepsBids({
   const chunks = generateDateRanges(beginDate, endDate);
   chunks.reverse(); // 최신 날짜 청크부터 우선 처리
 
-  // 병렬 비동기 요청 (초고속 수신)
-  const tasks = [];
-  for (const { op, workType } of operations) {
-    const baseUrl = `${BASE_ENDPOINT}/${op}`;
-    for (const chunk of chunks) {
-      tasks.push((async () => {
-        const params = new URLSearchParams({
-          serviceKey: cleanKey,
-          numOfRows: "100",
-          pageNo: "1",
-          inqryDiv: "1",
-          inqryBgnDt: chunk.bgn,
-          inqryEndDt: chunk.end,
-          bidNtceNm: keyword,
-          type: "json"
-        });
-
-        const targetUrl = `${baseUrl}?${params.toString()}`;
-        try {
-          const response = await fetch(targetUrl, {
-            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
-            signal: AbortSignal.timeout(6000)
+  // 키워드별로 병렬 요청(키워드당 최대 12건 동시 요청으로 공공데이터포털 Rate Limit 안전 준수)
+  const flatItems = [];
+  for (const kw of keywordList) {
+    const tasks = [];
+    for (const { op, workType } of operations) {
+      const baseUrl = `${BASE_ENDPOINT}/${op}`;
+      for (const chunk of chunks) {
+        tasks.push((async () => {
+          const params = new URLSearchParams({
+            serviceKey: cleanKey,
+            numOfRows: "100",
+            pageNo: "1",
+            inqryDiv: "1",
+            inqryBgnDt: chunk.bgn,
+            inqryEndDt: chunk.end,
+            bidNtceNm: kw,
+            type: "json"
           });
 
-          const rawText = await response.text();
-          let data = null;
+          const targetUrl = `${baseUrl}?${params.toString()}`;
           try {
-            data = JSON.parse(rawText);
-          } catch (err) {
+            const response = await fetch(targetUrl, {
+              headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+              signal: AbortSignal.timeout(8000)
+            });
+
+            const rawText = await response.text();
+            let data = null;
+            try {
+              data = JSON.parse(rawText);
+            } catch (err) {
+              return [];
+            }
+
+            if (data?.nkoneps?.com?.response?.ResponseError) {
+              return [];
+            }
+
+            const body = data?.response?.body;
+            if (!body || !body.items) {
+              return [];
+            }
+
+            const items = Array.isArray(body.items) ? body.items : [body.items];
+            return items.map(item => ({ item, workType, matchedKeyword: kw }));
+          } catch (e) {
             return [];
           }
-
-          if (data?.nkoneps?.com?.response?.ResponseError) {
-            return [];
-          }
-
-          const body = data?.response?.body;
-          if (!body || !body.items) {
-            return [];
-          }
-
-          const items = Array.isArray(body.items) ? body.items : [body.items];
-          return items.map(item => ({ item, workType }));
-        } catch (e) {
-          return [];
-        }
-      })());
+        })());
+      }
     }
+    const kwResults = await Promise.all(tasks);
+    flatItems.push(...kwResults.flat());
   }
 
-  const taskResults = await Promise.all(tasks);
-  const flatItems = taskResults.flat();
-
-  for (const { item, workType } of flatItems) {
+  for (const { item, workType, matchedKeyword } of flatItems) {
+    if (!isValidKeywordMatch(item.bidNtceNm || "", matchedKeyword)) {
+      continue;
+    }
     const fullNo = `${item.bidNtceNo || ""}-${item.bidNtceOrd || "000"}`;
-    if (seenNoticeNos.has(fullNo)) continue;
-    seenNoticeNos.add(fullNo);
+    if (itemMap.has(fullNo)) {
+      const existing = itemMap.get(fullNo);
+      if (matchedKeyword && !existing.searchKeywords.includes(matchedKeyword)) {
+        existing.searchKeywords.push(matchedKeyword);
+      }
+      continue;
+    }
 
     const budget = Number(item.asignBdgtAmt || item.presmptPrce || 0);
     const noticeDt = item.bidNtceDt ? `${item.bidNtceDt.substring(0, 10)} ${item.bidNtceDt.substring(11, 19)}` : "";
@@ -218,11 +253,28 @@ async function fetchKonepsBids({
       isUnder500M: budget < 500000000,
       budgetTier: budget < 50000000 ? "5천만 미만" : (budget < 100000000 ? "5천만~1억" : (budget < 300000000 ? "1억~3억" : (budget < 500000000 ? "3억~5억" : "5억 이상"))),
       keyThemes: inferKeyThemes(item.bidNtceNm),
+      searchKeywords: matchedKeyword ? [matchedKeyword] : [],
+      // 조달청 OpenAPI 공식 입찰자격 기본 내장 필드
+      indstrytyLmtYn: item.indstrytyLmtYn || "",
+      prdctClsfcLmtYn: item.prdctClsfcLmtYn || "",
+      purchsObjPrdctList: item.purchsObjPrdctList || "",
+      arsltCmptYn: item.arsltCmptYn || "",
+      bidPrtcptLmtYn: item.bidPrtcptLmtYn || "",
+      cmmnSpldmdCorpRgnLmtYn: item.cmmnSpldmdCorpRgnLmtYn || "",
+      cmmnSpldmdMethdNm: item.cmmnSpldmdMethdNm || "",
+      rgnLmtBidLocplcJdgmBssNm: item.rgnLmtBidLocplcJdgmBssNm || "",
+      jntcontrctDutyRgnNm1: item.jntcontrctDutyRgnNm1 || "",
+      rgnDutyJntcontrctRt: item.rgnDutyJntcontrctRt || "",
+      pubPrcrmntClsfcNo: item.pubPrcrmntClsfcNo || "",
+      pubPrcrmntClsfcNm: item.pubPrcrmntClsfcNm || "",
+      techAbltEvlRt: item.techAbltEvlRt || "",
+      bidPrceEvlRt: item.bidPrceEvlRt || "",
       summary: `${item.dminsttNm || item.ntceInsttNm}에서 발주한 ${item.bidNtceNm} 실제 조달청 나라장터 공고입니다.`
     };
-    allItems.push(proj);
+    itemMap.set(fullNo, proj);
   }
 
+  const allItems = Array.from(itemMap.values());
   // 최신 공고순 정렬
   allItems.sort((a, b) => (b.bidNtceDt || "").localeCompare(a.bidNtceDt || ""));
   return allItems;
@@ -340,14 +392,212 @@ async function fetchBidIncentiveRegion({ bidNtceNo, bidNtceOrd = "000", serviceK
   }
 }
 
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function fetchJsonWithRetry(url, maxRetries = 2) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(8000)
+      });
+      const text = await res.text();
+      if (res.status === 429 || text.includes("LIMITED_NUMBER_OF_SERVICE_REQUESTS")) {
+        if (attempt < maxRetries) {
+          await sleep(1200 * (attempt + 1));
+          continue;
+        }
+        return { ok: false, rateLimited: true, data: null };
+      }
+      const data = JSON.parse(text);
+      const headerCode = data?.response?.header?.resultCode;
+      if (headerCode && headerCode !== "00") {
+        return { ok: false, rateLimited: false, data };
+      }
+      if (data?.OpenAPI_ServiceResponse) {
+        if (attempt < maxRetries) {
+          await sleep(1200 * (attempt + 1));
+          continue;
+        }
+        return { ok: false, rateLimited: true, data };
+      }
+      return { ok: true, rateLimited: false, data };
+    } catch (err) {
+      if (attempt < maxRetries) {
+        await sleep(600 * (attempt + 1));
+        continue;
+      }
+      return { ok: false, rateLimited: false, data: null };
+    }
+  }
+  return { ok: false, rateLimited: false, data: null };
+}
+
+/**
+ * 5. [공식 02 오퍼레이션] getBidPblancListInfoPrtcptPsblRgn02 (참가가능지역 정보조회)
+ */
+async function fetchBidPrtcptPsblRgn({ bidNtceNo, bidNtceOrd = "000", serviceKey = DEFAULT_SERVICE_KEY }) {
+  const cleanKey = (serviceKey || DEFAULT_SERVICE_KEY).trim();
+  if (!cleanKey) return { ok: false, regions: [] };
+  const cleanNo = (bidNtceNo || "").split("-")[0];
+  const cleanOrd = (bidNtceOrd || "000").split("-").pop();
+
+  const url = `${BASE_ENDPOINT}/getBidPblancListInfoPrtcptPsblRgn02?` + new URLSearchParams({
+    serviceKey: cleanKey,
+    inqryDiv: "2",
+    bidNtceNo: cleanNo,
+    bidNtceOrd: cleanOrd,
+    type: "json",
+    numOfRows: "50",
+    pageNo: "1"
+  }).toString();
+
+  const { ok, data } = await fetchJsonWithRetry(url, 2);
+  if (!ok) return { ok: false, regions: [] };
+  const body = data?.response?.body;
+  if (!body || !body.items) return { ok: true, regions: [] };
+
+  const items = Array.isArray(body.items) ? body.items : [body.items];
+  return {
+    ok: true,
+    regions: Array.from(new Set(items.map(item => (item.prtcptPsblRgnNm || "").trim()).filter(Boolean)))
+  };
+}
+
+/**
+ * 6. [공식 02 오퍼레이션] getBidPblancListInfoLicenseLimit02 (면허제한 정보조회)
+ */
+async function fetchBidLicenseLimit({ bidNtceNo, bidNtceOrd = "000", serviceKey = DEFAULT_SERVICE_KEY }) {
+  const cleanKey = (serviceKey || DEFAULT_SERVICE_KEY).trim();
+  if (!cleanKey) return { ok: false, list: [], groups: {} };
+  const cleanNo = (bidNtceNo || "").split("-")[0];
+  const cleanOrd = (bidNtceOrd || "000").split("-").pop();
+
+  const url = `${BASE_ENDPOINT}/getBidPblancListInfoLicenseLimit02?` + new URLSearchParams({
+    serviceKey: cleanKey,
+    inqryDiv: "2",
+    bidNtceNo: cleanNo,
+    bidNtceOrd: cleanOrd,
+    type: "json",
+    numOfRows: "50",
+    pageNo: "1"
+  }).toString();
+
+  const { ok, data } = await fetchJsonWithRetry(url, 2);
+  if (!ok) return { ok: false, list: [], groups: {} };
+  const body = data?.response?.body;
+  if (!body || !body.items) return { ok: true, list: [], groups: {} };
+
+  const items = Array.isArray(body.items) ? body.items : [body.items];
+  const groups = {};
+  const dedupMap = new Map();
+
+  items.forEach(item => {
+    const rawName = (item.lcnsLmtNm || "").trim();
+    if (!rawName) return;
+    const grpNo = String(item.lmtGrpNo || "1");
+    const permitted = (item.permsnIndstrytyList || "").trim();
+
+    // "소프트웨어사업자(컴퓨터관련서비스사업)/1468" -> name, code 분리
+    const slashIdx = rawName.lastIndexOf("/");
+    const nameOnly = slashIdx > 0 ? rawName.substring(0, slashIdx).trim() : rawName;
+    const code = slashIdx > 0 ? rawName.substring(slashIdx + 1).trim() : "";
+
+    // 짧은 표시명 생성 (괄호 내부 핵심명 우선 추출)
+    let shortName = nameOnly;
+    const parenMatch = nameOnly.match(/\((?:기타-)?([^)]+)\)/);
+    if (parenMatch && parenMatch[1]) {
+      shortName = parenMatch[1].trim();
+    }
+
+    const entry = { rawName, name: nameOnly, shortName, code, permitted };
+    if (!groups[grpNo]) groups[grpNo] = [];
+    if (!groups[grpNo].some(x => x.rawName === rawName)) {
+      groups[grpNo].push(entry);
+    }
+
+    if (!dedupMap.has(rawName)) {
+      dedupMap.set(rawName, { ...entry, groups: [grpNo] });
+    } else {
+      const ex = dedupMap.get(rawName);
+      if (!ex.groups.includes(grpNo)) ex.groups.push(grpNo);
+      if (permitted && !ex.permitted) ex.permitted = permitted;
+    }
+  });
+
+  return {
+    ok: true,
+    list: Array.from(dedupMap.values()),
+    groups
+  };
+}
+
+/**
+ * 7. 공고 배열에 조달청 공식 입찰자격(참가가능지역 + 면허제한) 증분 보강
+ *    - 공공데이터포털 초당 요청제한(TPS 429)을 준수하기 위해 소배치(3건) + 350ms 간격 + 자동 재시도 적용
+ *    - 성공(ok=true)한 건만 qualificationFetched=true로 확정하여 누락 원천 방지
+ */
+async function enrichBidsWithQualifications(bids = [], {
+  serviceKey = DEFAULT_SERVICE_KEY,
+  concurrency = 3,
+  delayMs = 350,
+  force = false
+} = {}) {
+  const cleanKey = (serviceKey || DEFAULT_SERVICE_KEY).trim();
+  if (!cleanKey || !Array.isArray(bids) || bids.length === 0) return bids;
+
+  const targets = bids.filter(b => force || !b.qualificationFetched);
+  if (targets.length === 0) return bids;
+
+  console.log(`🔎 조달청 공식 입찰자격(지역·업종제한) 증분 조회 시작: 대상 ${targets.length}건 / 전체 ${bids.length}건`);
+  const t0 = Date.now();
+  let successCount = 0;
+
+  for (let i = 0; i < targets.length; i += concurrency) {
+    const batch = targets.slice(i, i + concurrency);
+    await Promise.all(batch.map(async b => {
+      const [rgnRes, licRes] = await Promise.all([
+        fetchBidPrtcptPsblRgn({ bidNtceNo: b.bidNtceNo, bidNtceOrd: b.bidNtceOrd || "000", serviceKey: cleanKey }),
+        fetchBidLicenseLimit({ bidNtceNo: b.bidNtceNo, bidNtceOrd: b.bidNtceOrd || "000", serviceKey: cleanKey })
+      ]);
+
+      if (rgnRes.ok && licRes.ok) {
+        const rgns = rgnRes.regions || [];
+        b.prtcptPsblRgns = rgns;
+        b.regionLimitYn = rgns.length > 0 ? "Y" : "N";
+        b.regionLimitLabel = rgns.length > 0 ? "투찰제한" : "제한없음";
+        b.licenseLimits = licRes.list || [];
+        b.licenseLimitGroups = licRes.groups || {};
+        b.qualificationFetched = true;
+        b.qualificationFetchedAt = new Date().toISOString();
+        successCount++;
+      }
+    }));
+
+    if (i + concurrency < targets.length && delayMs > 0) {
+      await sleep(delayMs);
+    }
+  }
+
+  console.log(`✅ 조달청 공식 입찰자격 조회 완료: 성공 ${successCount}/${targets.length}건 (${Date.now() - t0}ms)`);
+  return bids;
+}
+
 module.exports = {
   fetchKonepsBids,
   fetchBidAttachments,
   fetchBidJointContract,
   fetchBidIncentiveRegion,
+  fetchBidPrtcptPsblRgn,
+  fetchBidLicenseLimit,
+  enrichBidsWithQualifications,
+  isValidKeywordMatch,
   inferCategory,
   inferOrgType,
   inferKeyThemes,
   DEFAULT_SERVICE_KEY,
+  DEFAULT_SEARCH_KEYWORDS,
   BASE_ENDPOINT
 };
