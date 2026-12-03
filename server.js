@@ -147,8 +147,8 @@ let isFetchingRealtime = false;
 function filterValidLiveBids(bids) {
   return (bids || []).filter(b => {
     const title = b.bidNtceNm || '';
-    // 공간정보/도로대장/지하시설물이 포함되어 있으면 통과, GIS만 있는 경우 DGIST/GIST 등 영문 오매칭 제외
-    if (/공간정보|도로대장|지하시설물/.test(title)) return true;
+    // 공간정보/도로대장/지하시설물/항공사진/위성영상이 포함되어 있으면 통과, GIS만 있는 경우 DGIST/GIST 등 영문 오매칭 제외
+    if (/공간정보|도로대장|지하시설물|항공사진|위성영상/.test(title)) return true;
     if (isValidKeywordMatch(title, 'GIS')) return true;
     return false;
   });
@@ -531,17 +531,26 @@ const server = http.createServer(async (req, res) => {
 
       let bids = rawBids.filter(b => !isCancelledNotice(b)).map(b => {
         const isPreSpec = !!(b.isPreSpec || b.stageType === '사전규격');
-        // D-Day 계산
+        // 실시간 마감 판정 (bidClseDt 우선, 협상계약 등 미기재 시 opengDt 폴백)
+        const effectiveCloseDt = b.bidClseDt || b.opengDt || '';
         let dday = null;
+        let isClosed = false;
         let ddayText = isPreSpec ? '규격공개' : '접수중';
-        if (b.bidClseDt) {
-          const closeDate = new Date(b.bidClseDt.replace(' ', 'T'));
-          const diffMs = closeDate - now;
-          const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-          dday = diffDays;
-          if (diffDays < 0) ddayText = isPreSpec ? '의견마감' : '마감';
-          else if (diffDays === 0) ddayText = '오늘 마감 (D-Day)';
-          else ddayText = `D-${diffDays}`;
+        if (effectiveCloseDt) {
+          const closeDate = new Date(effectiveCloseDt.replace(' ', 'T'));
+          if (!isNaN(closeDate.getTime())) {
+            const diffMs = closeDate - now;
+            if (diffMs < 0) {
+              isClosed = true;
+              dday = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+              ddayText = isPreSpec ? '의견마감' : '마감';
+            } else {
+              const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+              dday = diffDays;
+              if (diffDays === 0) ddayText = '오늘 마감 (D-Day)';
+              else ddayText = `D-${diffDays}`;
+            }
+          }
         }
 
         const crossMatch = findCrossMatch(b, projects, recFamilies);
@@ -574,6 +583,8 @@ const server = http.createServer(async (req, res) => {
           specDocParsed: !!b.specDocParsed,
           qualificationFetched: !!b.qualificationFetched,
           searchKeywords: derivedKws,
+          effectiveCloseDt,
+          isClosed,
           dday,
           ddayText,
           crossMatch
@@ -674,12 +685,17 @@ const server = http.createServer(async (req, res) => {
         preSpecCount: bids.filter(b => b.stageType === '사전규격').length
       };
 
+      const activeLiveCount = bids.filter(b => !b.isClosed).length;
+      const closedLiveCount = bids.filter(b => b.isClosed).length;
+
       res.writeHead(200);
       res.end(JSON.stringify({
         success: true,
         total: bids.length,
         summary: {
           totalLiveCount: bids.length,
+          activeLiveCount,
+          closedLiveCount,
           totalLiveBudget: totalBudget,
           dday3Count,
           smallCount,

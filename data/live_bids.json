@@ -1,5 +1,276 @@
 [
   {
+    "bidNtceNo": "R26BK01877102-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역",
+    "ntceInsttNm": "서울특별시 동대문구",
+    "dminsttNm": "서울특별시 동대문구",
+    "orgType": "지자체",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "적격심사제-추정가격이 2억원 미만 1억원 이상인 P.Q비대상 기술용역의 평가기준",
+    "assignBdgtAmt": 124670000,
+    "presmptPrce": 113336365,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-12-03 14:44:54",
+    "bidClseDt": "2026-12-11 14:00:00",
+    "opengDt": "2026-12-11 15:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01877102&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "1억~3억",
+    "keyThemes": [
+      "GIS"
+    ],
+    "searchKeywords": [
+      "GIS"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "Y",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81151604",
+    "pubPrcrmntClsfcNm": "측량용역",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "R26BD00306790",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "서울특별시 동대문구에서 발주한 배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [
+      "서울특별시"
+    ],
+    "regionLimitYn": "Y",
+    "regionLimitLabel": "투찰제한",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      },
+      {
+        "rawName": "측량업(기타-수치지도제작업)/5029",
+        "name": "측량업(기타-수치지도제작업)",
+        "shortName": "수치지도제작업",
+        "code": "5029",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      },
+      {
+        "rawName": "측량업(기타-지하시설물측량업)/5031",
+        "name": "측량업(기타-지하시설물측량업)",
+        "shortName": "지하시설물측량업",
+        "code": "5031",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        },
+        {
+          "rawName": "측량업(기타-수치지도제작업)/5029",
+          "name": "측량업(기타-수치지도제작업)",
+          "shortName": "수치지도제작업",
+          "code": "5029",
+          "permitted": ""
+        },
+        {
+          "rawName": "측량업(기타-지하시설물측량업)/5031",
+          "name": "측량업(기타-지하시설물측량업)",
+          "shortName": "지하시설물측량업",
+          "code": "5031",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:23.729Z"
+  },
+  {
+    "bidNtceNo": "R26BK01876986-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 공간정보오픈플랫폼 서비스(공장인허가 사전진단) 지원 및 융복합 공간정보체계(공장인허가 사전진단) 운영 위탁 사업",
+    "ntceInsttNm": "국토교통부",
+    "dminsttNm": "국토교통부",
+    "orgType": "국가기관",
+    "category": "유지보수/운영",
+    "workType": "일반용역",
+    "noticeType": "수의계약",
+    "awardMethod": "수의시담-수의시담",
+    "assignBdgtAmt": 445000000,
+    "presmptPrce": 404545455,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-12-03 14:43:00",
+    "bidClseDt": "2026-12-04 11:00:00",
+    "opengDt": "2026-12-04 12:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876986&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "3억~5억",
+    "keyThemes": [
+      "공간정보",
+      "오픈API/포털"
+    ],
+    "searchKeywords": [
+      "공간정보"
+    ],
+    "indstrytyLmtYn": "N",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "80161590",
+    "pubPrcrmntClsfcNm": "기타사업지원서비스",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "국토교통부에서 발주한 2027년 공간정보오픈플랫폼 서비스(공장인허가 사전진단) 지원 및 융복합 공간정보체계(공장인허가 사전진단) 운영 위탁 사업 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [],
+    "licenseLimitGroups": {},
+    "licenseSource": "none",
+    "docQualificationChecked": true,
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:23.776Z"
+  },
+  {
+    "bidNtceNo": "R26BK01876954-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 공간정보 통합관리시스템 유지보수 용역 소액수의 견적 제출안내 공고",
+    "ntceInsttNm": "강원특별자치도 양양군",
+    "dminsttNm": "강원특별자치도 양양군",
+    "orgType": "지자체",
+    "category": "유지보수/운영",
+    "workType": "일반용역",
+    "noticeType": "수의계약",
+    "awardMethod": "소액수의견적-소액수의견적(2인 이상 견적 제출)",
+    "assignBdgtAmt": 51400000,
+    "presmptPrce": 46727273,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-12-03 14:15:35",
+    "bidClseDt": "2026-12-10 10:00:00",
+    "opengDt": "2026-12-10 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876954&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "공간정보"
+    ],
+    "searchKeywords": [
+      "공간정보"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "본사또는참여지사소재지",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81112299",
+    "pubPrcrmntClsfcNm": "소프트웨어유지및지원서비스",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "강원특별자치도 양양군에서 발주한 2027년 공간정보 통합관리시스템 유지보수 용역 소액수의 견적 제출안내 공고 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [
+      "강원특별자치도"
+    ],
+    "regionLimitYn": "Y",
+    "regionLimitLabel": "투찰제한",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:23.728Z"
+  },
+  {
     "bidNtceNo": "R26BK01874960-000",
     "bidNtceOrd": "000",
     "ntceKindNm": "재공고",
@@ -48,7 +319,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00291867",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "울산광역시에서 발주한 2027~2028년도 공간정보시스템 유지관리 용역(재공고, 장기계속, 협상에의한계약) 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [],
@@ -79,7 +350,9 @@
     },
     "licenseSource": "koneps_api",
     "qualificationFetched": true,
-    "qualificationFetchedAt": "2026-12-03T04:57:21.830Z"
+    "qualificationFetchedAt": "2026-12-03T04:57:21.830Z",
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01876484-000",
@@ -278,7 +551,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:48.869Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01875587-000",
@@ -456,7 +731,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:48.865Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01876343-000",
@@ -519,7 +796,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:49.545Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01876197-000",
@@ -567,7 +846,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00293279",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "서울특별시농수산식품공사에서 발주한 가락시장 공간정보 경량화 및 Map 서비스 구축 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [],
@@ -645,7 +924,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:49.949Z",
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01876021-000",
@@ -693,7 +974,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00299780",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "인천광역시에서 발주한 2027년 공간정보플랫폼 통합 유지관리 용역 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [],
@@ -727,7 +1008,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:49.948Z",
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01874417-000",
@@ -853,7 +1136,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:49.951Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01873797-000",
@@ -902,7 +1187,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00288508",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "제주특별자치도에서 발주한 2027년 공간정보업무포털 유지관리 용역 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [],
@@ -936,7 +1221,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:50.365Z",
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01873765-000",
@@ -1020,7 +1307,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:50.364Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01873605-000",
@@ -1198,7 +1487,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:50.760Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01873492-000",
@@ -1282,7 +1573,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:50.758Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01872991-000",
@@ -1330,7 +1623,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00299728",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "경기도 양평군에서 발주한 [긴급] 2027년도 양평군 공간정보 관련시스템 통합유지관리 용역(협상에의한계약) 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [
@@ -1401,7 +1694,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:51.354Z",
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BD00310175",
@@ -1666,7 +1961,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:51.171Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01870501-000",
@@ -1886,7 +2183,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:51.710Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00309966",
@@ -2320,7 +2619,9 @@
     "qualificationFetchedAt": "2026-12-03T04:45:52.576Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01868852-000",
@@ -2368,7 +2669,7 @@
     "techAbltEvlRt": "90",
     "bidPrceEvlRt": "10",
     "bfSpecRgstNo": "R26BD00297554",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "summary": "경상남도 김해시에서 발주한 2027년 김해시 공간정보통합시스템 유지관리 용역 실제 조달청 나라장터 공고입니다.",
     "prtcptPsblRgns": [
@@ -2404,7 +2705,9 @@
     "qualificationFetchedAt": "2026-12-01T08:45:26.791Z",
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BD00309660",
@@ -2597,7 +2900,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01867849-000",
@@ -2699,11 +3004,181 @@
     "qualificationFetchedAt": "2026-12-01T04:32:41.107Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
+  },
+  {
+    "bidNtceNo": "R26BK01868453-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "고해상도 Mono 위성영상 2종",
+    "ntceInsttNm": "국방과학연구소",
+    "dminsttNm": "국방과학연구소",
+    "orgType": "국가기관",
+    "category": "DB/데이터구축",
+    "workType": "물품",
+    "noticeType": "제한경쟁",
+    "awardMethod": "적격심사제-추정가격이 고시금액 미만인 물품 제조 또는 구매입찰",
+    "assignBdgtAmt": 167200000,
+    "presmptPrce": 152000000,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-12-01 11:11:50",
+    "bidClseDt": "2026-12-09 10:00:00",
+    "opengDt": "2026-12-09 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868453&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "1억~3억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "[1^7215409001^기타물품설치서비스]",
+    "arsltCmptYn": "",
+    "bidPrtcptLmtYn": "",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "",
+    "pubPrcrmntClsfcNm": "",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "R26BD00305838",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "국방과학연구소에서 발주한 고해상도 Mono 위성영상 2종 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [
+      "대전광역시"
+    ],
+    "regionLimitYn": "Y",
+    "regionLimitLabel": "투찰제한",
+    "licenseLimits": [],
+    "licenseLimitGroups": {},
+    "licenseSource": "none",
+    "docQualificationChecked": true,
+    "noticeSourceFile": "공고문.pdf",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:24.510Z"
+  },
+  {
+    "bidNtceNo": "R26BK01867495-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 위성영상 및 무선통신장비 유지관리 용역",
+    "ntceInsttNm": "충청북도",
+    "dminsttNm": "충청북도",
+    "orgType": "지자체",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정",
+    "assignBdgtAmt": 259578780,
+    "presmptPrce": 235980709,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-30 20:39:31",
+    "bidClseDt": "2026-12-11 10:00:00",
+    "opengDt": "2026-12-11 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01867495&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "1억~3억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111899",
+    "pubPrcrmntClsfcNm": "정보시스템유지관리서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00305627",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "충청북도에서 발주한 2027년 위성영상 및 무선통신장비 유지관리 용역 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "정보통신공사업/0036",
+        "name": "정보통신공사업",
+        "shortName": "정보통신공사업",
+        "code": "0036",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      },
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "정보통신공사업/0036",
+          "name": "정보통신공사업",
+          "shortName": "정보통신공사업",
+          "code": "0036",
+          "permitted": ""
+        },
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:24.179Z"
   },
   {
     "bidNtceNo": "R26BK01860740-000",
@@ -2881,7 +3356,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01866965-000",
@@ -3101,7 +3578,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01867080-000",
@@ -3185,7 +3664,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00309044",
@@ -3334,7 +3815,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01866077-000",
@@ -3512,7 +3995,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00308869",
@@ -3966,7 +4451,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00308661",
@@ -4041,6 +4528,71 @@
     "noticeSourceFile": null,
     "regionRestrictedInDoc": false,
     "specDocParsedAt": "2026-12-01T09:12:27.260Z"
+  },
+  {
+    "bidNtceNo": "R26BD00308636",
+    "bidNtceOrd": "000",
+    "bfSpecRgstNo": "R26BD00308636",
+    "refNo": "S1202603063",
+    "bidNtceNm": "정밀 수체경계 및 수위 분석을 위한 고해상도 위성영상 구매",
+    "ntceInsttNm": "한국수자원공사",
+    "dminsttNm": "한국수자원공사",
+    "orgType": "공공기관",
+    "category": "DB/데이터구축",
+    "workType": "물품",
+    "stageType": "사전규격",
+    "isPreSpec": true,
+    "noticeType": "사전규격공개",
+    "cntrctCnclsMthdNm": "사전규격공개",
+    "awardMethod": "본공고 시 확정",
+    "assignBdgtAmt": 188672000,
+    "presmptPrce": 171520000,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-30 13:12:31",
+    "bidClseDt": "2026-12-04 13:30:00",
+    "opengDt": "",
+    "bidPrcsTypeNm": "사전규격공개",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "1억~3억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "ofclNm": "",
+    "ofclTelNo": "",
+    "swBizObjYn": "N",
+    "dlvrTmlmtDt": "",
+    "dlvrDaynum": "",
+    "specDocFiles": [
+      {
+        "sno": "1",
+        "docType": "사전규격서",
+        "fileName": "정밀 수체경계 및 수위 분석을 위한 고해상도 위성영상 구매 - 규격서 첨부파일 1",
+        "fileUrl": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00308636&fileType=BFDTL&fileSeq=1",
+        "noticeDt": "2026-11-30 13:12",
+        "realFileName": "구매시방서.hwp"
+      }
+    ],
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "",
+    "regionLimitLabel": "사전규격",
+    "licenseLimits": [],
+    "licenseLimitGroups": {},
+    "docDirectProducts": [],
+    "licenseSource": "prespec_none",
+    "specDocParsed": true,
+    "qualificationFetched": true,
+    "summary": "한국수자원공사에서 사전규격 공개 중인 정밀 수체경계 및 수위 분석을 위한 고해상도 위성영상 구매입니다.",
+    "noticeSourceFile": null,
+    "regionRestrictedInDoc": false,
+    "specDocParsedAt": "2026-12-03T05:55:26.523Z"
   },
   {
     "bidNtceNo": "R26BK01864685-000",
@@ -4218,7 +4770,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01843660-001",
@@ -4300,7 +4854,9 @@
     "isPreSpec": false,
     "ntceKindNm": "변경공고",
     "chgNtceRsn": "[변경공고] 공간정보 현행화 및 공간 사용현황 분석 용역",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01861841-000",
@@ -4478,7 +5034,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01863235-000",
@@ -4562,7 +5120,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00308190",
@@ -4928,7 +5488,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00307921",
@@ -5202,7 +5764,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01860551-000",
@@ -5420,7 +5984,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01860589-000",
@@ -5638,7 +6204,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01860541-000",
@@ -5720,7 +6288,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01847043-000",
@@ -5855,7 +6425,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01858271-000",
@@ -5955,7 +6527,93 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01857775-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "재공고",
+    "reNtceYn": "Y",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "(재공고)개방형 위성영상 서비스시스템 전산인프라 구축 용역",
+    "ntceInsttNm": "한국항공우주연구원",
+    "dminsttNm": "한국항공우주연구원",
+    "orgType": "국가기관",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "일반경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정",
+    "assignBdgtAmt": 1960000000,
+    "presmptPrce": 1781818182,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-26 09:54:49",
+    "bidClseDt": "2026-12-08 10:00:00",
+    "opengDt": "2026-12-08 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857775&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": false,
+    "budgetTier": "5억 이상",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111799",
+    "pubPrcrmntClsfcNm": "정보인프라구축서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00277988",
+    "stageType": "재공고",
+    "isReNotice": true,
+    "isPreSpec": false,
+    "summary": "한국항공우주연구원에서 발주한 (재공고)개방형 위성영상 서비스시스템 전산인프라 구축 용역 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "정보통신공사업/0036",
+        "name": "정보통신공사업",
+        "shortName": "정보통신공사업",
+        "code": "0036",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "정보통신공사업/0036",
+          "name": "정보통신공사업",
+          "shortName": "정보통신공사업",
+          "code": "0036",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:24.169Z"
   },
   {
     "bidNtceNo": "R26BK01857441-000",
@@ -6067,84 +6725,13 @@
     "qualificationFetchedAt": "2026-12-01T04:32:41.256Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00282544",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
-  },
-  {
-    "bidNtceNo": "R26BD00306790",
-    "bidNtceOrd": "000",
-    "bfSpecRgstNo": "R26BD00306790",
-    "refNo": "치수과-24845",
-    "bidNtceNm": "배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역",
-    "ntceInsttNm": "서울특별시 동대문구",
-    "dminsttNm": "서울특별시 동대문구",
-    "orgType": "지자체",
-    "category": "DB/데이터구축",
-    "workType": "기술용역",
-    "stageType": "사전규격",
-    "isPreSpec": true,
-    "noticeType": "사전규격공개",
-    "cntrctCnclsMthdNm": "사전규격공개",
-    "awardMethod": "본공고 시 확정",
-    "assignBdgtAmt": 124670000,
-    "presmptPrce": 113336364,
-    "bsisAmt": 0,
-    "bidNtceDt": "2026-11-25 19:55:50",
-    "bidClseDt": "2026-11-30 23:59:00",
-    "opengDt": "",
-    "bidPrcsTypeNm": "사전규격공개",
-    "bidNtceDtlUrl": "https://www.g2b.go.kr",
-    "isSuccessBidded": false,
-    "succBidAmt": null,
-    "succBidCorp": null,
-    "bidRate": null,
-    "isUnder500M": true,
-    "budgetTier": "1억~3억",
-    "keyThemes": [
-      "GIS"
-    ],
-    "searchKeywords": [
-      "GIS"
-    ],
-    "ofclNm": "김주명",
-    "ofclTelNo": "02-2127-4532",
-    "swBizObjYn": "N",
-    "dlvrTmlmtDt": "2027-03-31 00:00:00",
-    "dlvrDaynum": "0",
-    "specDocFiles": [
-      {
-        "sno": "1",
-        "docType": "사전규격서",
-        "fileName": "배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역 - 규격서 첨부파일 1",
-        "fileUrl": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306790&fileType=BFDTL&fileSeq=1",
-        "noticeDt": "2026-11-25 19:55",
-        "realFileName": "2. 용역설명서.hwpx"
-      },
-      {
-        "sno": "2",
-        "docType": "사전규격서",
-        "fileName": "배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역 - 규격서 첨부파일 2",
-        "fileUrl": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306790&fileType=BFDTL&fileSeq=2",
-        "noticeDt": "2026-11-25 19:55",
-        "realFileName": "3. 과업내용서.hwpx"
-      }
-    ],
-    "prtcptPsblRgns": [],
-    "regionLimitYn": "",
-    "regionLimitLabel": "사전규격",
-    "licenseLimits": [],
-    "licenseLimitGroups": {},
-    "licenseSource": "prespec_none",
-    "qualificationFetched": true,
-    "summary": "서울특별시 동대문구에서 사전규격 공개 중인 배봉초교, 촬영소사거리 일대 노후하수관로 정비공사 외 3건 GIS DB 구축 용역입니다. (담당: 김주명 / 02-2127-4532)",
-    "docDirectProducts": [],
-    "specDocParsed": true,
-    "noticeSourceFile": null,
-    "regionRestrictedInDoc": false,
-    "specDocParsedAt": "2026-12-01T09:12:27.918Z"
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BD00306705",
@@ -6291,7 +6878,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01855103-000",
@@ -6383,11 +6972,13 @@
       }
     ],
     "bfSpecRgstNo": "R26BD00295121",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01855086-000",
@@ -6565,7 +7156,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01841060-000",
@@ -6764,7 +7357,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01853325-000",
@@ -6846,7 +7441,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01853590-000",
@@ -7066,7 +7663,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00305939",
@@ -7266,7 +7865,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01824268-001",
@@ -7348,7 +7949,9 @@
     "isPreSpec": false,
     "ntceKindNm": "변경공고",
     "chgNtceRsn": "[변경공고] 2027년 공간정보시스템 통합유지보수 용역",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01851657-000",
@@ -7568,7 +8171,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01850693-000",
@@ -7674,7 +8279,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01851025-000",
@@ -7894,7 +8501,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00305341",
@@ -7927,7 +8536,8 @@
     "isUnder500M": true,
     "budgetTier": "1억~3억",
     "keyThemes": [
-      "공간정보"
+      "공간정보",
+      "항공사진"
     ],
     "searchKeywords": [
       "공간정보"
@@ -8085,7 +8695,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01849322-000",
@@ -8184,7 +8796,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00304897",
@@ -8389,7 +9003,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01848373-000",
@@ -8468,11 +9084,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:16.347Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00295661",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01847795-000",
@@ -8648,7 +9266,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01847755-000",
@@ -8824,7 +9444,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01843782-000",
@@ -8998,11 +9620,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:16.866Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01843805-000",
@@ -9176,11 +9800,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:16.859Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01843041-000",
@@ -9358,7 +9984,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00303424",
@@ -9693,11 +10321,13 @@
       }
     ],
     "bfSpecRgstNo": "R26BD00263539",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01843061-000",
@@ -9760,7 +10390,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01843040-000",
@@ -9823,7 +10455,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01842043-000",
@@ -10041,7 +10675,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01842862-000",
@@ -10182,7 +10818,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01842555-000",
@@ -10283,7 +10921,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01841573-000",
@@ -10378,11 +11018,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:18.826Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00289453",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01841794-000",
@@ -10560,7 +11202,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01841899-000",
@@ -10661,7 +11305,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01839803-001",
@@ -10794,7 +11440,9 @@
     "isPreSpec": false,
     "ntceKindNm": "변경공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01841320-000",
@@ -10909,11 +11557,13 @@
       }
     ],
     "bfSpecRgstNo": "R26BD00299728",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01841129-000",
@@ -10941,7 +11591,8 @@
     "isUnder500M": true,
     "budgetTier": "5천만~1억",
     "keyThemes": [
-      "공간정보"
+      "공간정보",
+      "항공사진"
     ],
     "summary": "경상북도에서 발주한 지능공간정보플랫폼 고도화 구축 감리용역 실제 조달청 나라장터 공고입니다.",
     "searchKeywords": [
@@ -10995,7 +11646,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01837995-000",
@@ -11079,7 +11732,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01840656-000",
@@ -11174,11 +11829,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:20.295Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00292112",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01840253-000",
@@ -11260,7 +11917,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01839854-000",
@@ -11447,7 +12106,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01838911-000",
@@ -11529,7 +12190,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01839087-000",
@@ -11593,7 +12256,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01838165-000",
@@ -11675,7 +12340,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01837698-000",
@@ -11853,7 +12520,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01838537-000",
@@ -12031,7 +12700,93 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01837769-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "재공고",
+    "reNtceYn": "Y",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 항공사진 통합플랫폼 유지보수 용역",
+    "ntceInsttNm": "대구광역시",
+    "dminsttNm": "대구광역시",
+    "orgType": "지자체",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
+    "assignBdgtAmt": 89000000,
+    "presmptPrce": 80909091,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-18 11:13:37",
+    "bidClseDt": "2026-12-01 10:00:00",
+    "opengDt": "2026-12-01 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01837769&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "항공사진"
+    ],
+    "searchKeywords": [
+      "항공사진"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111899",
+    "pubPrcrmntClsfcNm": "정보시스템유지관리서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00292876",
+    "stageType": "재공고",
+    "isReNotice": true,
+    "isPreSpec": false,
+    "summary": "대구광역시에서 발주한 2027년 항공사진 통합플랫폼 유지보수 용역 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:24.911Z"
   },
   {
     "bidNtceNo": "R26BK01836025-000",
@@ -12113,7 +12868,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01837632-000",
@@ -12210,11 +12967,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:22.530Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00280539",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01836161-000",
@@ -12292,11 +13051,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:22.527Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00278511",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01835143-000",
@@ -12374,11 +13135,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:22.538Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00286469",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01835915-000",
@@ -12460,7 +13223,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01833663-000",
@@ -12561,7 +13326,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01834356-000",
@@ -12779,7 +13546,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BD00301293",
@@ -12845,6 +13614,90 @@
     "noticeSourceFile": null,
     "regionRestrictedInDoc": false,
     "specDocParsedAt": "2026-12-01T09:12:29.064Z"
+  },
+  {
+    "bidNtceNo": "R26BK01834021-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 위성영상분석시스템 유지관리용역(긴급)",
+    "ntceInsttNm": "통일부",
+    "dminsttNm": "통일부",
+    "orgType": "국가기관",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정",
+    "assignBdgtAmt": 60000000,
+    "presmptPrce": 54545450,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-16 17:56:40",
+    "bidClseDt": "2026-11-30 10:00:00",
+    "opengDt": "2026-11-30 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01834021&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111899",
+    "pubPrcrmntClsfcNm": "정보시스템유지관리서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00297078",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "통일부에서 발주한 2027년 위성영상분석시스템 유지관리용역(긴급) 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:24.911Z"
   },
   {
     "bidNtceNo": "R26BD00301087",
@@ -13041,11 +13894,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:23.507Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00277572",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01830982-000",
@@ -13144,7 +13999,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01830355-000",
@@ -13322,7 +14179,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01825240-000",
@@ -13405,7 +14264,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01826878-000",
@@ -13583,7 +14444,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01826904-000",
@@ -13683,11 +14546,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:25.013Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01825843-000",
@@ -13765,11 +14630,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:25.007Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00289566",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01824629-000",
@@ -13987,7 +14854,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01825892-000",
@@ -14084,11 +14953,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:25.508Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01825220-000",
@@ -14214,7 +15085,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01823916-000",
@@ -14296,7 +15169,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01824802-000",
@@ -14374,11 +15249,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:26.492Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00285724",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01824584-000",
@@ -14474,7 +15351,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01823777-000",
@@ -14553,11 +15432,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:26.991Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00288047",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01819376-000",
@@ -14711,7 +15592,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01821974-000",
@@ -14806,11 +15689,13 @@
     "qualificationFetchedAt": "2026-12-01T04:35:27.735Z",
     "licenseSource": "koneps_api",
     "bfSpecRgstNo": "R26BD00284598",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "재공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01822001-002",
@@ -14945,7 +15830,9 @@
     "isPreSpec": false,
     "ntceKindNm": "변경공고",
     "chgNtceRsn": "[변경공고] 서부처리구역 하수관로 정비사업(2단계-5공구) GIS DB구축용역  (사업소)",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01818805-000",
@@ -15027,7 +15914,74 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01821886-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2026년도 다중군집 위성영상 구매 및 구독(긴급)",
+    "ntceInsttNm": "통일부",
+    "dminsttNm": "통일부",
+    "orgType": "국가기관",
+    "category": "DB/데이터구축",
+    "workType": "물품",
+    "noticeType": "제한경쟁",
+    "awardMethod": "규격가격동시입찰-제안적격자 중 예가 내 최저가 투찰자",
+    "assignBdgtAmt": 90000000,
+    "presmptPrce": 81818182,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-10 17:32:07",
+    "bidClseDt": "2026-11-23 10:00:00",
+    "opengDt": "2026-11-23 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01821886&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "",
+    "prdctClsfcLmtYn": "Y",
+    "purchsObjPrdctList": "[1^5511150801^전자지도]",
+    "arsltCmptYn": "",
+    "bidPrtcptLmtYn": "",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "",
+    "pubPrcrmntClsfcNm": "",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "R26BD00295096",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "통일부에서 발주한 2026년도 다중군집 위성영상 구매 및 구독(긴급) 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [],
+    "licenseLimitGroups": {},
+    "licenseSource": "none",
+    "docQualificationChecked": true,
+    "noticeSourceFile": "입찰공고서_(2026년도 다중군집 위성영상 구매 및 구독).hwpx",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:25.095Z"
   },
   {
     "bidNtceNo": "R26BK01821234-000",
@@ -15207,7 +16161,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01820559-000",
@@ -15385,7 +16341,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01819793-000",
@@ -15467,7 +16425,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01819419-000",
@@ -15550,7 +16510,128 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01819331-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2026년 소나무재선충병 예찰 AI 영상분석(드론·항공·위성영상 통합분석)",
+    "ntceInsttNm": "한국산림재난안전기술공단",
+    "dminsttNm": "한국산림재난안전기술공단",
+    "orgType": "공공기관",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정",
+    "assignBdgtAmt": 310000000,
+    "presmptPrce": 281818181,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-09 20:29:36",
+    "bidClseDt": "2026-11-20 10:00:00",
+    "opengDt": "2026-11-20 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01819331&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "3억~5억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행 또는 분담이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "80909010",
+    "pubPrcrmntClsfcNm": "농림수산연구조사서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00294195",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "한국산림재난안전기술공단에서 발주한 2026년 소나무재선충병 예찰 AI 영상분석(드론·항공·위성영상 통합분석) 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "학술.연구용역/1169",
+        "name": "학술.연구용역",
+        "shortName": "학술.연구용역",
+        "code": "1169",
+        "permitted": "",
+        "groups": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1",
+          "2"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "학술.연구용역/1169",
+          "name": "학술.연구용역",
+          "shortName": "학술.연구용역",
+          "code": "1169",
+          "permitted": ""
+        },
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ],
+      "2": [
+        {
+          "rawName": "학술.연구용역/1169",
+          "name": "학술.연구용역",
+          "shortName": "학술.연구용역",
+          "code": "1169",
+          "permitted": ""
+        },
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:25.739Z"
   },
   {
     "bidNtceNo": "R26BK01819309-000",
@@ -15728,7 +16809,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01819050-000",
@@ -15948,7 +17031,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01819155-000",
@@ -16126,7 +17211,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01819116-000",
@@ -16304,7 +17391,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01818949-000",
@@ -16386,7 +17475,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01814013-000",
@@ -16539,7 +17630,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01815795-000",
@@ -16640,7 +17733,93 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01815440-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 항공사진 통합플랫폼 유지보수 용역(새로공고)",
+    "ntceInsttNm": "대구광역시",
+    "dminsttNm": "대구광역시",
+    "orgType": "지자체",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
+    "assignBdgtAmt": 89000000,
+    "presmptPrce": 80909091,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-06 16:37:12",
+    "bidClseDt": "2026-11-17 10:00:00",
+    "opengDt": "2026-11-17 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01815440&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "항공사진"
+    ],
+    "searchKeywords": [
+      "항공사진"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(전자)공동이행",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111899",
+    "pubPrcrmntClsfcNm": "정보시스템유지관리서비스",
+    "techAbltEvlRt": "90",
+    "bidPrceEvlRt": "10",
+    "bfSpecRgstNo": "R26BD00292876",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "대구광역시에서 발주한 2027년 항공사진 통합플랫폼 유지보수 용역(새로공고) 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:25.745Z"
   },
   {
     "bidNtceNo": "R26BK01813104-000",
@@ -16739,7 +17918,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01813931-000",
@@ -16924,7 +18105,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01813917-000",
@@ -17023,7 +18206,95 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01814338-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2027년 개발제한구역 항공사진 판독시스템 유지보수용역",
+    "ntceInsttNm": "경기도",
+    "dminsttNm": "경기도",
+    "orgType": "지자체",
+    "category": "DB/데이터구축",
+    "workType": "일반용역",
+    "noticeType": "제한경쟁",
+    "awardMethod": "적격심사제-관리규정외 수기심사(총점입력)",
+    "assignBdgtAmt": 52000000,
+    "presmptPrce": 47272727,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-06 10:49:43",
+    "bidClseDt": "2026-11-16 10:00:00",
+    "opengDt": "2026-11-16 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01814338&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "5천만~1억",
+    "keyThemes": [
+      "항공사진"
+    ],
+    "searchKeywords": [
+      "항공사진"
+    ],
+    "indstrytyLmtYn": "Y",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "",
+    "arsltCmptYn": "N",
+    "bidPrtcptLmtYn": "N",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "81111899",
+    "pubPrcrmntClsfcNm": "정보시스템유지관리서비스",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "R26BD00291161",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "경기도에서 발주한 2027년 개발제한구역 항공사진 판독시스템 유지보수용역 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [
+      "경기도"
+    ],
+    "regionLimitYn": "Y",
+    "regionLimitLabel": "투찰제한",
+    "licenseLimits": [
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ]
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": ""
+        }
+      ]
+    },
+    "licenseSource": "koneps_api",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:25.487Z"
   },
   {
     "bidNtceNo": "R26BK01812769-000",
@@ -17208,7 +18479,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01813398-000",
@@ -17422,11 +18695,13 @@
       }
     ],
     "bfSpecRgstNo": "R26BD00263539",
-    "stageType": "본공고",
+    "stageType": "재공고",
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "Y",
+    "isReNotice": true
   },
   {
     "bidNtceNo": "R26BK01809317-000",
@@ -17527,7 +18802,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01812654-000",
@@ -17705,7 +18982,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01811538-000",
@@ -17787,7 +19066,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01810655-000",
@@ -17965,7 +19246,74 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
+  },
+  {
+    "bidNtceNo": "R26BK01811777-000",
+    "bidNtceOrd": "000",
+    "ntceKindNm": "등록공고",
+    "reNtceYn": "N",
+    "chgNtceRsn": "",
+    "isCancelled": false,
+    "bidNtceNm": "2026년 한반도 가시화물 생성용 해외위성영상\t",
+    "ntceInsttNm": "한국항공우주연구원",
+    "dminsttNm": "한국항공우주연구원",
+    "orgType": "국가기관",
+    "category": "DB/데이터구축",
+    "workType": "물품",
+    "noticeType": "일반경쟁",
+    "awardMethod": "적격심사제-추정가격이 고시금액 이상 10억원 미만인 물품 제조입찰, 추정가격이 고시금액 이상인 물품 구매입찰",
+    "assignBdgtAmt": 316500000,
+    "presmptPrce": 287727273,
+    "bsisAmt": 0,
+    "bidNtceDt": "2026-11-05 10:56:29",
+    "bidClseDt": "2026-11-13 10:00:00",
+    "opengDt": "2026-11-13 11:00:00",
+    "bidPrcsTypeNm": "입찰공고중",
+    "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01811777&bidPbancOrd=000",
+    "isSuccessBidded": false,
+    "succBidAmt": null,
+    "succBidCorp": null,
+    "bidRate": null,
+    "isUnder500M": true,
+    "budgetTier": "3억~5억",
+    "keyThemes": [
+      "위성영상"
+    ],
+    "searchKeywords": [
+      "위성영상"
+    ],
+    "indstrytyLmtYn": "",
+    "prdctClsfcLmtYn": "N",
+    "purchsObjPrdctList": "[1^8115169901^공간정보DB구축서비스]",
+    "arsltCmptYn": "",
+    "bidPrtcptLmtYn": "",
+    "cmmnSpldmdCorpRgnLmtYn": "N",
+    "cmmnSpldmdMethdNm": "(없음)공동수급불허",
+    "rgnLmtBidLocplcJdgmBssNm": "",
+    "jntcontrctDutyRgnNm1": "",
+    "rgnDutyJntcontrctRt": "",
+    "pubPrcrmntClsfcNo": "",
+    "pubPrcrmntClsfcNm": "",
+    "techAbltEvlRt": "",
+    "bidPrceEvlRt": "",
+    "bfSpecRgstNo": "R26BD00291900",
+    "stageType": "본공고",
+    "isReNotice": false,
+    "isPreSpec": false,
+    "summary": "한국항공우주연구원에서 발주한 2026년 한반도 가시화물 생성용 해외위성영상\t 실제 조달청 나라장터 공고입니다.",
+    "prtcptPsblRgns": [],
+    "regionLimitYn": "N",
+    "regionLimitLabel": "제한없음",
+    "licenseLimits": [],
+    "licenseLimitGroups": {},
+    "licenseSource": "none",
+    "docQualificationChecked": true,
+    "noticeSourceFile": "입찰공고.pdf",
+    "qualificationFetched": true,
+    "qualificationFetchedAt": "2026-12-03T05:55:26.373Z"
   },
   {
     "bidNtceNo": "R26BK01809547-000",
@@ -18047,7 +19395,9 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "reNtceYn": "N",
+    "isReNotice": false
   },
   {
     "bidNtceNo": "R26BK01810587-000",

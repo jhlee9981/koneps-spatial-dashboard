@@ -13,7 +13,7 @@
 const DEFAULT_SERVICE_KEY = process.env.KONEPS_API_KEY || "";
 const BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
 const PRESPEC_BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService";
-const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물"];
+const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물", "항공사진", "위성영상"];
 const { parseBidNoticeQualifications, parsePreSpecDocumentQualifications } = require('./noticeParser');
 
 function isCancelledNotice(item) {
@@ -44,7 +44,7 @@ function isReNotice(item) {
 function inferCategory(title) {
   const t = title || "";
   if (/디지털트윈|3차원|3D|실감모형|LOD|가상공간/.test(t)) return "디지털트윈/융합";
-  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지하매설물|지하시설물|도로대장/.test(t)) return "DB/데이터구축";
+  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지하매설물|지하시설물|도로대장|항공사진|정사영상|위성영상|원격탐사/.test(t)) return "DB/데이터구축";
   if (/유지보수|유지관리|운영|위탁운영|모니터링|헬프데스크/.test(t)) return "유지보수/운영";
   if (/연구|기획|전략|ISP|실태조사|방안|평가|타당성/.test(t)) return "기획/연구/ISP";
   return "시스템/SW구축";
@@ -67,6 +67,8 @@ function inferKeyThemes(title) {
     "디지털트윈": /디지털트윈|가상도시/,
     "3D/3차원": /3차원|3D|LOD/,
     "지하시설물": /지하공간|지하시설물|지하매설물|상하수도|가스배관/,
+    "항공사진": /항공사진|정사영상|공간영상|도화/,
+    "위성영상": /위성영상|원격탐사|위성|센서/,
     "지적재조사": /지적|연속지적/,
     "수치지도": /수치지도|국가기본도/,
     "클라우드": /클라우드|네이티브/,
