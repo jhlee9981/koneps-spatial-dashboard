@@ -2405,6 +2405,13 @@ function renderProjectsList() {
  }
 
  emptyState.classList.add('hidden');
+ if (viewMode === 'card') {
+  tableContainer.classList.add('hidden');
+  cardContainer.classList.remove('hidden');
+ } else {
+  cardContainer.classList.add('hidden');
+  tableContainer.classList.remove('hidden');
+ }
  paginationControls.classList.remove('hidden');
 
  const totalPages = Math.ceil(totalFilteredCount / pagination.limit) || 1;
@@ -2708,17 +2715,23 @@ function setViewMode(mode, rerender = true) {
 const searchInput = document.getElementById('input-search');
 let searchTimeout = null;
 if (searchInput) {
- searchInput.addEventListener('input', (e) => {
- const val = e.target.value;
- document.getElementById('btn-clear-search')?.classList.toggle('hidden', val.length === 0);
-
- clearTimeout(searchTimeout);
- searchTimeout = setTimeout(() => {
- currentFilters.q = val;
- pagination.page = 1;
- renderProjectsList();
- }, 200);
- });
+ const triggerSearch = (val, immediate = false) => {
+  document.getElementById('btn-clear-search')?.classList.toggle('hidden', val.length === 0);
+  clearTimeout(searchTimeout);
+  if (immediate) {
+   currentFilters.q = val;
+   pagination.page = 1;
+   renderProjectsList();
+   return;
+  }
+  searchTimeout = setTimeout(() => {
+   currentFilters.q = val;
+   pagination.page = 1;
+   renderProjectsList();
+  }, 200);
+ };
+ searchInput.addEventListener('input', (e) => triggerSearch(e.target.value, false));
+ searchInput.addEventListener('compositionend', (e) => triggerSearch(e.target.value, true));
 }
 
 function clearSearch() {
@@ -2730,11 +2743,18 @@ function clearSearch() {
 }
 
 function resetAllFilters() {
+ if (document.getElementById('select-sort')) {
+  document.getElementById('select-sort').value = 'date_desc';
+  currentFilters.sort = 'date_desc';
+ }
+ if (typeof resetAllAdvancedFilters === 'function') {
+  resetAllAdvancedFilters();
+  return;
+ }
  clearSearch();
  filterCategory('전체');
  filterBudgetRange('5억 미만');
  if (currentFilters.bookmarkOnly) toggleBookmarkOnly();
- if (document.getElementById('select-sort')) document.getElementById('select-sort').value = 'date_desc';
  applyFilters();
 }
 
