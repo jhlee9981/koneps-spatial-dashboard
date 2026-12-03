@@ -27,7 +27,7 @@ if (fs.existsSync(envFile)) {
 }
 
 const { calculateAnalytics } = require('./src/analytics');
-const { fetchKonepsBids, fetchKonepsPreSpecs, fetchBidAttachments, fetchBidJointContract, fetchBidIncentiveRegion, enrichBidsWithQualifications, isValidKeywordMatch, DEFAULT_SERVICE_KEY, DEFAULT_SEARCH_KEYWORDS } = require('./src/konepsClient');
+const { fetchKonepsBids, fetchKonepsPreSpecs, fetchBidAttachments, fetchBidJointContract, fetchBidIncentiveRegion, enrichBidsWithQualifications, isCancelledNotice, isReNotice, isValidKeywordMatch, DEFAULT_SERVICE_KEY, DEFAULT_SEARCH_KEYWORDS } = require('./src/konepsClient');
 const { loadLiveBids, saveLiveBids, findCrossMatch } = require('./src/liveBidsManager');
 const { COMPANY_PROFILE, COMPANY_LICENSES, COMPANY_DIRECT_PRODUCTS, evaluateCompanyEligibility } = require('./src/companyEligibility');
 
@@ -154,16 +154,54 @@ function filterValidLiveBids(bids) {
   });
 }
 
+function getBaseBidNo(b) {
+  return String(b?.bidNtceNo || '').split('-')[0].trim();
+}
+
+function getBidOrdNum(b) {
+  const ordRaw = b?.bidNtceOrd || (String(b?.bidNtceNo || '').includes('-') ? String(b.bidNtceNo).split('-').pop() : '0');
+  const n = parseInt(String(ordRaw).replace(/\D/g, ''), 10);
+  return Number.isNaN(n) ? 0 : n;
+}
+
 function mergeLiveBidRecords(diskBids, freshBids, freshPreSpecs = []) {
   const map = new Map();
-  filterValidLiveBids(diskBids).forEach(b => map.set(b.bidNtceNo, b));
+
+  // 1단계: 기존 캐시 및 신규 수신 데이터에서 '취소공고'가 확인된 기본 공고번호(baseNo) 수집
+  const cancelledBaseNos = new Set();
+  [...(diskBids || []), ...(freshBids || [])].forEach(b => {
+    if (!b || b.isPreSpec || b.stageType === '사전규격') return;
+    if (isCancelledNotice(b)) {
+      const baseNo = getBaseBidNo(b);
+      if (baseNo) cancelledBaseNos.add(baseNo);
+    }
+  });
+
+  // 2단계: 취소되지 않은 기존 디스크 공고 적재
+  filterValidLiveBids(diskBids).forEach(b => {
+    const isPre = !!(b.isPreSpec || b.stageType === '사전규격');
+    if (!isPre) {
+      const baseNo = getBaseBidNo(b);
+      if (!baseNo || cancelledBaseNos.has(baseNo) || isCancelledNotice(b)) return;
+    }
+    map.set(b.bidNtceNo, b);
+  });
+
+  // 3단계: 신규 본공고 병합 (취소공고는 원공고 포함 전체 제외)
   filterValidLiveBids(freshBids).forEach(b => {
+    const baseNo = getBaseBidNo(b);
+    if (!baseNo || cancelledBaseNos.has(baseNo) || isCancelledNotice(b)) return;
     const prev = map.get(b.bidNtceNo) || {};
     const mergedKws = Array.from(new Set([...(prev.searchKeywords || []), ...(b.searchKeywords || [])]));
     const merged = {
       ...prev,
       ...b,
-      stageType: '본공고',
+      ntceKindNm: b.ntceKindNm || prev.ntceKindNm || '등록공고',
+      reNtceYn: b.reNtceYn !== undefined ? b.reNtceYn : (prev.reNtceYn || ''),
+      chgNtceRsn: b.chgNtceRsn !== undefined ? b.chgNtceRsn : (prev.chgNtceRsn || ''),
+      isCancelled: false,
+      stageType: isReNotice(b) ? '재공고' : '본공고',
+      isReNotice: isReNotice(b),
       isPreSpec: false,
       searchKeywords: mergedKws
     };
@@ -183,6 +221,36 @@ function mergeLiveBidRecords(diskBids, freshBids, freshPreSpecs = []) {
     }
     map.set(b.bidNtceNo, merged);
   });
+
+  // 4단계: 동일 기본 공고번호(변경공고 000 -> 001 -> 002)는 최신 차수 1건만 유지
+  const mainByBase = new Map();
+  for (const [k, item] of Array.from(map.entries())) {
+    if (item.isPreSpec || item.stageType === '사전규격') continue;
+    const baseNo = getBaseBidNo(item);
+    if (!baseNo || cancelledBaseNos.has(baseNo)) {
+      map.delete(k);
+      continue;
+    }
+    if (!mainByBase.has(baseNo)) mainByBase.set(baseNo, []);
+    mainByBase.get(baseNo).push({ key: k, item });
+  }
+
+  for (const [, group] of mainByBase.entries()) {
+    if (group.length <= 1) continue;
+    // 차수(bidNtceOrd) 내림차순, 같으면 공고일시 최신순
+    group.sort((a, b) => {
+      const ordDiff = getBidOrdNum(b.item) - getBidOrdNum(a.item);
+      if (ordDiff !== 0) return ordDiff;
+      return (b.item.bidNtceDt || '').localeCompare(a.item.bidNtceDt || '');
+    });
+    const winner = group[0].item;
+    const allKws = new Set(winner.searchKeywords || []);
+    for (let i = 1; i < group.length; i++) {
+      (group[i].item.searchKeywords || []).forEach(kw => allKws.add(kw));
+      map.delete(group[i].key);
+    }
+    winner.searchKeywords = Array.from(allKws);
+  }
 
   // 본공고로 이미 전환된 사전규격등록번호(bfSpecRgstNo) 집합 생성 -> 중복 표출 원천 방지
   const convertedPreSpecNos = new Set();
@@ -461,7 +529,7 @@ const server = http.createServer(async (req, res) => {
       const recFamilies = recData.families || [];
       const now = new Date(); // 현재 실시간 시각 기준
 
-      let bids = rawBids.map(b => {
+      let bids = rawBids.filter(b => !isCancelledNotice(b)).map(b => {
         const isPreSpec = !!(b.isPreSpec || b.stageType === '사전규격');
         // D-Day 계산
         let dday = null;
@@ -485,10 +553,12 @@ const server = http.createServer(async (req, res) => {
         const licenseLimits = Array.isArray(b.licenseLimits) ? b.licenseLimits : [];
         const docDps = Array.isArray(b.docDirectProducts) ? b.docDirectProducts : [];
 
+        const isRe = !isPreSpec && isReNotice(b);
         const enrichedBid = {
           ...b,
           cntrctCnclsMthdNm: b.cntrctCnclsMthdNm || b.noticeType || (isPreSpec ? '사전규격공개' : '제한경쟁'),
-          stageType: isPreSpec ? '사전규격' : '본공고',
+          stageType: isPreSpec ? '사전규격' : (isRe ? '재공고' : '본공고'),
+          isReNotice: isRe,
           isPreSpec,
           industryLimit: licenseLimits.length > 0 ? licenseLimits.map(l => l.rawName).join(', ') : (isPreSpec ? '규격서 미기재' : '공고서참조'),
           directProductLimit: docDps.length > 0 ? docDps.map(d => `${d.name}(${d.code})`).join(', ') : (isPreSpec ? '규격서 미기재' : (b.prdctClsfcLmtYn === 'Y' ? '있음 (공고서참조)' : (b.prdctClsfcLmtYn === 'N' ? '없음' : '공고서참조'))),
@@ -599,7 +669,8 @@ const server = http.createServer(async (req, res) => {
 
       const stageSummary = {
         total: bids.length,
-        mainCount: bids.filter(b => b.stageType !== '사전규격').length,
+        mainCount: bids.filter(b => b.stageType === '본공고').length,
+        reNoticeCount: bids.filter(b => b.stageType === '재공고').length,
         preSpecCount: bids.filter(b => b.stageType === '사전규격').length
       };
 

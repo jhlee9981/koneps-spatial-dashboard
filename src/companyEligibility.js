@@ -1,13 +1,13 @@
 /**
- * 자사 보유 업등록 코드(10종) + 직접생산확인증명서(2종) + 본사 소재지(경기도) 기반
+ * 자사 보유 업등록 코드(10종) + 직접생산확인증명서(2종) + 본사 소재지(경기도 여주시) 기반
  * 조달청 입찰 지원 가능 여부 정밀 판정 엔진
- * 출처: 업등록 밎 코드_261125.xlsx & 자사 본사(경기도)
+ * 출처: 업등록 밎 코드_261125.xlsx & 자사 본사(경기도 여주시)
  */
 
 const COMPANY_PROFILE = {
   headquartersSido: '경기도',
-  headquartersSigungu: '', // 필요 시 특정 시·군 지정 가능
-  headquartersLabel: '경기도'
+  headquartersSigungu: '여주시',
+  headquartersLabel: '경기도 여주시'
 };
 
 const COMPANY_LICENSES = [
@@ -78,21 +78,25 @@ function evaluateRegionForCompany(bid) {
   const sameSidoSubRgns = rgns.filter(r => r.startsWith(sido + ' '));
   if (sameSidoSubRgns.length > 0) {
     if (sigungu && sameSidoSubRgns.some(r => r.includes(sigungu))) {
+      const matchedSub = sameSidoSubRgns.find(r => r.includes(sigungu)) || sameSidoSubRgns[0];
       return {
         status: 'ok_sigungu',
         ok: true,
         label: `${sido} ${sigungu} 본사 충족`,
+        shortLabel: matchedSub,
+        regions: rgns
+      };
+    }
+    if (!sigungu) {
+      return {
+        status: 'check_sigungu',
+        ok: false,
+        label: `경기도 시·군 제한 (${sameSidoSubRgns.join(', ')})`,
         shortLabel: sameSidoSubRgns[0],
         regions: rgns
       };
     }
-    return {
-      status: 'check_sigungu',
-      ok: false,
-      label: `경기도 시·군 제한 (${sameSidoSubRgns.join(', ')})`,
-      shortLabel: sameSidoSubRgns[0],
-      regions: rgns
-    };
+    // 본사 시·군(여주시)이 확정되어 있고 해당 제한 시·군에 포함되지 않으면 타지역 제한 판정으로 진행
   }
 
   // 3. 타 시·도 지역제한 (경상북도, 전북특별자치도, 강원특별자치도 등)
@@ -301,7 +305,9 @@ function evaluateCompanyEligibility(bid) {
     docDirectProducts,
     regionStatus: regionEval.status,
     regionLabel: regionEval.label,
-    companySido: COMPANY_PROFILE.headquartersSido
+    companySido: COMPANY_PROFILE.headquartersSido,
+    companySigungu: COMPANY_PROFILE.headquartersSigungu,
+    companyHqLabel: COMPANY_PROFILE.headquartersLabel
   };
 
   // (A) 타지역 제한 + 공동수급 불가 -> 업종과 무관하게 즉시 지원 불가
@@ -314,7 +320,7 @@ function evaluateCompanyEligibility(bid) {
       status: 'ineligible',
       ineligibleType: 'region',
       label: '지원 불가',
-      reason: `${licNote}타지역 투찰제한(${regionEval.shortLabel} · 자사 본사 경기도 · 공동수급불허)`
+      reason: `${licNote}타지역 투찰제한(${regionEval.shortLabel} · 자사 본사 ${COMPANY_PROFILE.headquartersLabel} · 공동수급불허)`
     };
   }
 
@@ -338,8 +344,10 @@ function evaluateCompanyEligibility(bid) {
     }
 
     if (regionEval.ok) {
-      // 전국 또는 경기도 전역 -> 확실한 지원 가능!
-      const rgnTag = regionEval.status === 'ok_sido' ? '경기도 본사 충족' : '전국(제한없음)';
+      // 전국, 경기도 전역, 또는 경기도 여주시 본사 충족 -> 확실한 지원 가능!
+      const rgnTag = regionEval.status === 'ok_sigungu'
+        ? `${COMPANY_PROFILE.headquartersLabel} 본사 충족`
+        : (regionEval.status === 'ok_sido' ? '경기도 본사 충족' : '전국(제한없음)');
       return {
         ...baseMeta,
         status: 'eligible',
@@ -374,7 +382,9 @@ function evaluateCompanyEligibility(bid) {
   // (C) 전산 업종코드 미등록 (공고서 확인 필요)
   if (licStatus === 'check_doc') {
     if (regionEval.ok) {
-      const rgnTag = regionEval.status === 'ok_sido' ? '경기도 본사 충족' : '전국(제한없음)';
+      const rgnTag = regionEval.status === 'ok_sigungu'
+        ? `${COMPANY_PROFILE.headquartersLabel} 본사 충족`
+        : (regionEval.status === 'ok_sido' ? '경기도 본사 충족' : '전국(제한없음)');
       return {
         ...baseMeta,
         status: 'check_doc',

@@ -60,8 +60,11 @@
         </div>
         <div>
           <div class="flex items-center space-x-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-[#071952] tracking-tight whitespace-nowrap">조달발주사업 검토</h1>
-            <span class="px-2 py-0.5 text-[11px] font-bold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] rounded whitespace-nowrap shrink-0">5억 미만 중점</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-[#071952] tracking-tight whitespace-nowrap">조달발주사업 검토
+            </h1>
+            <span
+              class="px-2 py-0.5 text-[11px] font-bold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] rounded whitespace-nowrap shrink-0">5억
+              미만 중점</span>
           </div>
           <p class="text-[11px] text-[#6c757d] hidden sm:block">조달청 나라장터 2024~2026년 3개년 계약 실적 및 입찰 자료</p>
         </div>
@@ -197,7 +200,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center justify-between sm:justify-start gap-2">
             <span class="text-xs font-bold text-[#071952]">자사 기준 대조</span>
-            <span class="text-[11px] font-semibold text-[#1543a3] bg-[#eef4ff] border border-[#cfdfff] px-2 py-0.5 rounded">경기도 본사 · 업등록 10종</span>
+            <span
+              class="text-[11px] font-semibold text-[#1543a3] bg-[#eef4ff] border border-[#cfdfff] px-2 py-0.5 rounded">경기도
+              여주시 본사 · 업등록 10종</span>
           </div>
           <div class="grid grid-cols-3 gap-1 w-full sm:w-auto bg-[#f1f3f5] p-1 rounded border border-[#ced4da]">
             <button id="btn-elig-main-all" onclick="selectTopLiveMode('all')"
@@ -240,8 +245,10 @@
             <button type="button" id="btn-toggle-advanced-search" onclick="toggleAdvancedSearchDrawer()"
               class="px-3 py-2 text-xs sm:text-sm bg-[#eef4ff] hover:bg-[#dfeaff] text-[#1543a3] border border-[#cfdfff] font-bold rounded transition-colors flex items-center space-x-1.5 shrink-0">
               <span>상세 검색</span>
-              <span id="badge-adv-filter-count" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#1543a3] text-white">0</span>
-              <svg id="icon-adv-search-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <span id="badge-adv-filter-count"
+                class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#1543a3] text-white">0</span>
+              <svg id="icon-adv-search-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
@@ -268,7 +275,8 @@
         </div>
 
         <!-- 적용된 상세 조건 요약 한 줄 (필터 적용 시 노출) -->
-        <div id="active-filters-summary-bar" class="hidden pt-2 border-t border-[#eef1f4] flex items-center justify-between gap-2 text-[11px]">
+        <div id="active-filters-summary-bar"
+          class="hidden pt-2 border-t border-[#eef1f4] flex items-center justify-between gap-2 text-[11px]">
           <div id="active-filters-tags" class="flex items-center flex-wrap gap-1 flex-1 min-w-0"></div>
           <button type="button" onclick="resetAllAdvancedFilters()"
             class="shrink-0 px-2 py-0.5 text-[11px] font-semibold text-[#495057] bg-[#f1f3f5] hover:bg-[#e9ecef] border border-[#dee2e6] rounded">
@@ -289,51 +297,69 @@
             </div>
             <div class="flex items-center space-x-1.5 overflow-x-auto pb-0.5 text-xs no-scrollbar">
               <button onclick="setLiveEligibilityFilter('all')" data-elig-mode="all"
-                class="elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]">전체 (<span id="badge-elig-chip-all">0</span>)</button>
+                class="elig-chip active shrink-0 px-2.5 py-1 rounded text-[11px] font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]">전체
+                (<span id="badge-elig-chip-all">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('eligible')" data-elig-mode="eligible"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#b2e7d7] bg-[#e6f6f1] text-[#00835f] font-semibold">지원 가능 (<span id="badge-elig-chip-eligible">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#b2e7d7] bg-[#e6f6f1] text-[#00835f] font-semibold">지원
+                가능 (<span id="badge-elig-chip-eligible">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('eligible_nationwide')" data-elig-mode="eligible_nationwide"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원 가능 · 전국 (<span id="badge-elig-chip-eligible-nat">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원
+                가능 · 전국 (<span id="badge-elig-chip-eligible-nat">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('eligible_gyeonggi')" data-elig-mode="eligible_gyeonggi"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원 가능 · 경기도 (<span id="badge-elig-chip-eligible-gg">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원
+                가능 · 경기도 (<span id="badge-elig-chip-eligible-gg">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('partial_joint')" data-elig-mode="partial_joint"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">공동수급 검토 (<span id="badge-elig-chip-partial">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">공동수급
+                검토 (<span id="badge-elig-chip-partial">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('check_doc')" data-elig-mode="check_doc"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">공고서·시군 확인 (<span id="badge-elig-chip-checkdoc">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">공고서·시군
+                확인 (<span id="badge-elig-chip-checkdoc">0</span>)</button>
               <button onclick="setLiveEligibilityFilter('ineligible')" data-elig-mode="ineligible"
-                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원 불가 (<span id="badge-elig-chip-ineligible">0</span>)</button>
+                class="elig-chip shrink-0 px-2.5 py-1 rounded text-[11px] border border-[#dee2e6] bg-white text-[#495057]">지원
+                불가 (<span id="badge-elig-chip-ineligible">0</span>)</button>
             </div>
             <!-- 자사 보유 업등록 코드 접이식 패널 -->
             <div id="company-license-drawer" class="hidden pt-2 border-t border-[#dce6fb] text-[11px] space-y-2">
-              <div class="text-[#6c757d]">기준: <strong class="text-[#1543a3]">자사 본사 [경기도]</strong> + <strong class="text-[#212529]">업등록 밎 코드_261125.xlsx</strong> (조달청 공식 지역제한·면허제한 AND/OR 및 허용업종 대체 규정을 자동 대조합니다)</div>
+              <div class="text-[#6c757d]">기준: <strong class="text-[#1543a3]">자사 본사 [경기도 여주시]</strong> + <strong
+                  class="text-[#212529]">업등록 밎 코드_261125.xlsx</strong> (조달청 공식 지역제한·면허제한 AND/OR 및 허용업종 대체 규정을 자동 대조합니다)
+              </div>
               <div id="company-license-drawer-body" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
             </div>
           </div>
 
           <!-- 실시간 검색 키워드 필터 칩 -->
-          <div id="live-keyword-filters" class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
+          <div id="live-keyword-filters"
+            class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             <span class="text-[#071952] font-bold shrink-0 px-1 py-0.5">검색키워드:</span>
             <button onclick="setLiveKeywordFilter('all')"
-              class="live-kw-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]" data-live-kw="all">전체 (<span id="badge-live-kw-all">0</span>)</button>
+              class="live-kw-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]"
+              data-live-kw="all">전체 (<span id="badge-live-kw-all">0</span>)</button>
             <button onclick="setLiveKeywordFilter('공간정보')"
-              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-kw="공간정보">공간정보 (<span id="badge-live-kw-공간정보">0</span>)</button>
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="공간정보">공간정보 (<span id="badge-live-kw-공간정보">0</span>)</button>
             <button onclick="setLiveKeywordFilter('도로대장')"
-              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-kw="도로대장">도로대장 (<span id="badge-live-kw-도로대장">0</span>)</button>
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="도로대장">도로대장 (<span id="badge-live-kw-도로대장">0</span>)</button>
             <button onclick="setLiveKeywordFilter('GIS')"
-              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-kw="GIS">GIS (<span id="badge-live-kw-GIS">0</span>)</button>
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="GIS">GIS (<span id="badge-live-kw-GIS">0</span>)</button>
             <button onclick="setLiveKeywordFilter('지하시설물')"
-              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-kw="지하시설물">지하시설물 (<span id="badge-live-kw-지하시설물">0</span>)</button>
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="지하시설물">지하시설물 (<span id="badge-live-kw-지하시설물">0</span>)</button>
           </div>
 
           <!-- 실시간 지역제한 필터 칩 -->
           <div id="live-region-filters" class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             <span class="text-[#071952] font-bold shrink-0 px-1 py-0.5">지역제한:</span>
             <button onclick="setLiveRegionFilter('all')"
-              class="live-rgn-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]" data-live-rgn="all">전체 (<span id="badge-live-rgn-all">0</span>)</button>
+              class="live-rgn-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold border border-[#1543a3] bg-[#eef4ff] text-[#1543a3]"
+              data-live-rgn="all">전체 (<span id="badge-live-rgn-all">0</span>)</button>
             <button onclick="setLiveRegionFilter('nationwide')"
-              class="live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-rgn="nationwide">전국·제한없음 (<span id="badge-live-rgn-nationwide">0</span>)</button>
+              class="live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-rgn="nationwide">전국·제한없음 (<span id="badge-live-rgn-nationwide">0</span>)</button>
             <button onclick="setLiveRegionFilter('restricted')"
-              class="live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]" data-live-rgn="restricted">지역제한 (<span id="badge-live-rgn-restricted">0</span>)</button>
+              class="live-rgn-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-rgn="restricted">지역제한 (<span id="badge-live-rgn-restricted">0</span>)</button>
             <select id="select-live-region" onchange="setLiveRegionSelect(this.value)"
               class="shrink-0 text-xs bg-white border border-[#ced4da] rounded px-2 py-1 text-[#495057] focus:outline-none focus:border-[#1543a3]">
               <option value="all">시·도 지역 선택 (전체)</option>
@@ -392,29 +418,40 @@
           <!-- 공고단계 (본공고 vs 사전규격) & 계약방식 빠른 필터 -->
           <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             <span class="text-[#071952] font-bold shrink-0 px-1 py-0.5">공고단계:</span>
-            <button onclick="filterStage('전체')" class="filter-stage-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold" data-stage="전체">
+            <button onclick="filterStage('전체')"
+              class="filter-stage-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold" data-stage="전체">
               전체 (<span id="badge-stage-all">0</span>)
             </button>
-            <button onclick="filterStage('본공고')" class="filter-stage-chip shrink-0 px-2.5 py-1 rounded text-xs" data-stage="본공고">
+            <button onclick="filterStage('본공고')" class="filter-stage-chip shrink-0 px-2.5 py-1 rounded text-xs"
+              data-stage="본공고">
               본공고 (<span id="badge-stage-main">0</span>)
             </button>
-            <button onclick="filterStage('사전규격')" class="filter-stage-chip shrink-0 px-2.5 py-1 rounded text-xs" data-stage="사전규격">
+            <button onclick="filterStage('재공고')" class="filter-stage-chip shrink-0 px-2.5 py-1 rounded text-xs"
+              data-stage="재공고">
+              재공고 (<span id="badge-stage-renotice">0</span>)
+            </button>
+            <button onclick="filterStage('사전규격')" class="filter-stage-chip shrink-0 px-2.5 py-1 rounded text-xs"
+              data-stage="사전규격">
               사전규격 (<span id="badge-stage-prespec">0</span>)
             </button>
 
             <span class="text-[#dee2e6] shrink-0">|</span>
 
             <span class="text-[#071952] font-bold shrink-0 px-1 py-0.5">계약방법:</span>
-            <button onclick="filterContractMethod('전체')" class="filter-contract-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold" data-contract="전체">
+            <button onclick="filterContractMethod('전체')"
+              class="filter-contract-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold" data-contract="전체">
               전체
             </button>
-            <button onclick="filterContractMethod('제한경쟁')" class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="제한경쟁">
+            <button onclick="filterContractMethod('제한경쟁')"
+              class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="제한경쟁">
               제한경쟁 (업종·직생 요건)
             </button>
-            <button onclick="filterContractMethod('수의계약')" class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="수의계약">
+            <button onclick="filterContractMethod('수의계약')"
+              class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="수의계약">
               수의계약
             </button>
-            <button onclick="filterContractMethod('일반/협상')" class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="일반/협상">
+            <button onclick="filterContractMethod('일반/협상')"
+              class="filter-contract-chip shrink-0 px-2.5 py-1 rounded text-xs" data-contract="일반/협상">
               일반/협상
             </button>
           </div>
@@ -455,7 +492,8 @@
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs sm:text-sm text-[#6c757d] px-1 gap-1">
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between text-xs sm:text-sm text-[#6c757d] px-1 gap-1">
         <div class="flex items-center flex-wrap gap-1">
           <span>검색 결과: <strong id="search-filtered-count" class="text-[#1543a3] font-bold">--</strong> 건</span>
           <span class="text-[#ced4da] mx-1">|</span>
@@ -514,7 +552,8 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
           <span class="text-xs font-bold text-[#333d4b] shrink-0">분석 데이터 기간:</span>
           <span id="dashboard-scope-badge"
-            class="px-2.5 py-1 text-xs font-bold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">전체 3개년 통합 (2024~2026)</span>
+            class="px-2.5 py-1 text-xs font-bold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">전체
+            3개년 통합 (2024~2026)</span>
         </div>
         <div class="flex items-center space-x-1.5 bg-[#f1f3f5] p-1 rounded overflow-x-auto max-w-full no-scrollbar">
           <button onclick="setDashboardYear('all')" id="btn-year-all"
@@ -581,13 +620,15 @@
 
       <!-- 5억 미만 4대 금액 구간별 세부 분석 카드 -->
       <div class="gov-card p-4 sm:p-5">
-        <div class="mb-4 pb-2 border-b border-[#e5e8eb] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+        <div
+          class="mb-4 pb-2 border-b border-[#e5e8eb] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <div>
             <h2 class="gov-section-title">5억 미만 구간별 사업 분포</h2>
             <p class="text-xs text-[#6c757d] mt-0.5">소액 수의계약, 중소기업대상 프로젝트까지 세부 구간 비교</p>
           </div>
           <span
-            class="text-xs font-semibold px-2 py-0.5 bg-[#f1f3f5] text-[#495057] rounded border border-[#dee2e6] whitespace-nowrap shrink-0 self-start sm:self-auto">구간별 비교</span>
+            class="text-xs font-semibold px-2 py-0.5 bg-[#f1f3f5] text-[#495057] rounded border border-[#dee2e6] whitespace-nowrap shrink-0 self-start sm:self-auto">구간별
+            비교</span>
         </div>
         <div id="under500-buckets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <!-- 동적 주입 -->
@@ -634,13 +675,15 @@
       <!-- 차트 그리드 2: 5억 미만 최다 발주 기초지자체 Top 10 & 계약방식 -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="gov-card p-4 sm:p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
             <div>
               <h2 class="gov-section-title">5억 미만 최다 발주 지자체 Top 10</h2>
               <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 활발히 발주하는 기초 시·군·구 순위</p>
             </div>
             <span
-              class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주 건수 기준</span>
+              class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주
+              건수 기준</span>
           </div>
           <div class="relative h-64 sm:h-72 w-full">
             <canvas id="chart-under500-top-agencies"></canvas>
@@ -648,13 +691,15 @@
         </div>
 
         <div class="gov-card p-4 sm:p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
             <div>
               <h2 class="gov-section-title">5억 미만 계약 체결 방식</h2>
               <p class="text-xs text-[#8b95a1] mt-0.5">수의계약(소액) vs 제한경쟁 vs 협상에 의한 계약</p>
             </div>
             <span
-              class="text-xs font-semibold px-2 py-0.5 bg-[#f1f3f5] rounded text-[#495057] border border-[#dee2e6] whitespace-nowrap shrink-0 self-start sm:self-auto">계약 방식 기준</span>
+              class="text-xs font-semibold px-2 py-0.5 bg-[#f1f3f5] rounded text-[#495057] border border-[#dee2e6] whitespace-nowrap shrink-0 self-start sm:self-auto">계약
+              방식 기준</span>
           </div>
           <div class="relative h-64 sm:h-72 w-full">
             <canvas id="chart-under500-contracts"></canvas>
@@ -730,22 +775,31 @@
     <!-- TAB 3: 심층 통계 분석 (ANALYTICS DEEP DIVE) -->
     <section id="tab-analytics" class="tab-content space-y-5 hidden">
       <!-- 심층분석 분석 기간(연도) 선택 컨트롤 바 -->
-      <div class="gov-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-[#dcdfe3]">
+      <div
+        class="gov-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-[#dcdfe3]">
         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
           <span class="text-xs font-bold text-[#071952] shrink-0">분석 대상 기간:</span>
-          <span id="analytics-scope-badge" class="px-2.5 py-1 text-xs font-bold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">3개년 종합 (2024~2026년 실측 355건 / 466.1억원)</span>
+          <span id="analytics-scope-badge"
+            class="px-2.5 py-1 text-xs font-bold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">3개년
+            종합 (2024~2026년 실측 355건 / 466.1억원)</span>
         </div>
-        <div class="inline-flex rounded p-1 bg-[#f1f3f5] border border-[#dee2e6] space-x-1 overflow-x-auto max-w-full no-scrollbar" role="group">
-          <button onclick="setAnalyticsYear('all')" id="btn-ana-year-all" class="analytics-year-btn active px-3 py-1.5 text-xs font-bold text-[#1543a3] bg-white rounded shadow-xs transition-all whitespace-nowrap shrink-0">
+        <div
+          class="inline-flex rounded p-1 bg-[#f1f3f5] border border-[#dee2e6] space-x-1 overflow-x-auto max-w-full no-scrollbar"
+          role="group">
+          <button onclick="setAnalyticsYear('all')" id="btn-ana-year-all"
+            class="analytics-year-btn active px-3 py-1.5 text-xs font-bold text-[#1543a3] bg-white rounded shadow-xs transition-all whitespace-nowrap shrink-0">
             3개년 종합 (355건)
           </button>
-          <button onclick="setAnalyticsYear('2026')" id="btn-ana-year-2026" class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
+          <button onclick="setAnalyticsYear('2026')" id="btn-ana-year-2026"
+            class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
             2026년 (92건)
           </button>
-          <button onclick="setAnalyticsYear('2025')" id="btn-ana-year-2025" class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
+          <button onclick="setAnalyticsYear('2025')" id="btn-ana-year-2025"
+            class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
             2025년 (136건)
           </button>
-          <button onclick="setAnalyticsYear('2024')" id="btn-ana-year-2024" class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
+          <button onclick="setAnalyticsYear('2024')" id="btn-ana-year-2024"
+            class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
             2024년 (127건)
           </button>
         </div>
@@ -753,7 +807,8 @@
 
       <!-- 3개년(2024~2026) 연도별 5억 미만 조달시장 추이 비교 섹션 -->
       <div class="gov-card p-4 sm:p-6 bg-white border border-[#dcdfe3]">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-2">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-2">
           <div>
             <h3 class="gov-section-title">3개년(2024~2026년) 5억 미만 조달시장 규모 추이</h3>
             <p class="text-xs text-[#8b95a1] mt-0.5">2024년, 2025년, 2026년 연도별 5억 미만 공고 건수(건) 및 합산 예산(억원) 비교</p>
@@ -774,19 +829,23 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">3개년 종합 합계</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">355건 <span class="text-xs font-normal text-[#495057]">(466.1억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">355건 <span
+                class="text-xs font-normal text-[#495057]">(466.1억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2024년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">127건 <span class="text-xs font-normal text-[#495057]">(161.5억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">127건 <span
+                class="text-xs font-normal text-[#495057]">(161.5억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2025년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">136건 <span class="text-xs font-normal text-[#495057]">(174.0억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">136건 <span
+                class="text-xs font-normal text-[#495057]">(174.0억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2026년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">92건 <span class="text-xs font-normal text-[#495057]">(130.6억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">92건 <span
+                class="text-xs font-normal text-[#495057]">(130.6억)</span></div>
           </div>
         </div>
 
@@ -846,12 +905,15 @@
 
       <!-- 최다 발주 기초 시·군·구 지자체 순위 차트 -->
       <div class="gov-card p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
           <div>
             <h3 class="gov-section-title">5억 미만 실속형 사업 최다 발주 지자체 순위</h3>
             <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 가장 활발하게 발주한 기초 지자체(시·군·구) Top 10</p>
           </div>
-          <span class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주 건수 기준</span>
+          <span
+            class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주
+            건수 기준</span>
         </div>
         <div class="relative h-64 sm:h-72 w-full">
           <canvas id="chart-analytics-agencies"></canvas>
@@ -869,37 +931,53 @@
 
       <!-- 5억 미만 주요 수주 기업 및 실적 (민간 기업 전수 분석 & 공공기관 제외 필터) -->
       <div class="gov-card p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-3 border-b border-[#e5e8eb] gap-2">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-3 border-b border-[#e5e8eb] gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="gov-section-title">5억 미만 사업 주요 수주 기업 및 실적</h3>
-              <span id="winners-total-badge" class="text-xs px-2.5 py-0.5 rounded font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] shrink-0">민간 179개사 전수</span>
+              <span id="winners-total-badge"
+                class="text-xs px-2.5 py-0.5 rounded font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] shrink-0">민간
+                179개사 전수</span>
             </div>
-            <p class="text-xs text-[#8b95a1] mt-0.5 break-keep">개찰 완료된 5억 미만 사업에서 가장 많은 수주를 기록한 민간 전문 기업 전수 목록 (공공기관·연구원 제외)</p>
+            <p class="text-xs text-[#8b95a1] mt-0.5 break-keep">개찰 완료된 5억 미만 사업에서 가장 많은 수주를 기록한 민간 전문 기업 전수 목록 (공공기관·연구원
+              제외)</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <!-- Filter toggle -->
-            <button id="btn-toggle-winner-filter" onclick="toggleWinnerPublicFilter()" class="border border-[#ced4da] bg-white hover:bg-[#f8f9fa] text-[#333d4b] font-medium px-3 py-1.5 rounded text-xs flex items-center gap-1.5 transition-colors" title="공공기관 포함 여부 전환">
+            <button id="btn-toggle-winner-filter" onclick="toggleWinnerPublicFilter()"
+              class="border border-[#ced4da] bg-white hover:bg-[#f8f9fa] text-[#333d4b] font-medium px-3 py-1.5 rounded text-xs flex items-center gap-1.5 transition-colors"
+              title="공공기관 포함 여부 전환">
               <span id="winner-filter-indicator" class="inline-block w-2 h-2 rounded-full bg-[#00835f]"></span>
               <span id="winner-filter-label">공공기관 제외 (민간기업만)</span>
             </button>
             <!-- CSV Download -->
-            <button onclick="downloadWinnersCsv()" class="border border-[#ced4da] bg-white hover:bg-[#f8f9fa] text-[#333d4b] font-medium px-3 py-1.5 rounded text-xs flex items-center gap-1 transition-colors" title="수주 기업 전체 목록 CSV 다운로드">
+            <button onclick="downloadWinnersCsv()"
+              class="border border-[#ced4da] bg-white hover:bg-[#f8f9fa] text-[#333d4b] font-medium px-3 py-1.5 rounded text-xs flex items-center gap-1 transition-colors"
+              title="수주 기업 전체 목록 CSV 다운로드">
               CSV 다운로드
             </button>
           </div>
         </div>
 
         <!-- Search & Control Toolbar -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3 bg-[#f8f9fa] p-2.5 rounded border border-[#e5e8eb]">
+        <div
+          class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3 bg-[#f8f9fa] p-2.5 rounded border border-[#e5e8eb]">
           <div class="relative flex-1 max-w-sm">
-            <input type="text" id="analytics-winner-search" oninput="handleWinnerSearch(this.value)" placeholder="기업명 검색 (예: 지오스토리, 브이앤지, 시선아이티...)" class="w-full pl-8 pr-3 py-1.5 text-xs text-[#191f28] placeholder-[#8b95a1] border border-[#ced4da] rounded bg-white focus:outline-none focus:border-[#1543a3]" />
-            <svg class="w-3.5 h-3.5 text-[#8b95a1] absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="analytics-winner-search" oninput="handleWinnerSearch(this.value)"
+              placeholder="기업명 검색 (예: 지오스토리, 브이앤지, 시선아이티...)"
+              class="w-full pl-8 pr-3 py-1.5 text-xs text-[#191f28] placeholder-[#8b95a1] border border-[#ced4da] rounded bg-white focus:outline-none focus:border-[#1543a3]" />
+            <svg class="w-3.5 h-3.5 text-[#8b95a1] absolute left-2.5 top-2.5" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-[#4e5968]">
             <div class="flex items-center gap-1.5">
               <span>표시 개수:</span>
-              <select id="winners-page-size" onchange="changeWinnersPageSize(this.value)" class="text-xs py-1 px-2 border border-[#ced4da] rounded bg-white font-medium text-[#333d4b] focus:outline-none focus:border-[#1543a3]">
+              <select id="winners-page-size" onchange="changeWinnersPageSize(this.value)"
+                class="text-xs py-1 px-2 border border-[#ced4da] rounded bg-white font-medium text-[#333d4b] focus:outline-none focus:border-[#1543a3]">
                 <option value="15" selected>15개씩</option>
                 <option value="30">30개씩</option>
                 <option value="50">50개씩</option>
@@ -928,7 +1006,8 @@
         </div>
 
         <!-- Pagination Controls -->
-        <div id="winners-pagination" class="flex flex-col sm:flex-row items-center justify-between mt-4 pt-3 border-t border-[#e5e8eb] gap-2 text-xs">
+        <div id="winners-pagination"
+          class="flex flex-col sm:flex-row items-center justify-between mt-4 pt-3 border-t border-[#e5e8eb] gap-2 text-xs">
           <div class="text-[#4e5968]" id="winners-summary-text">
             총 179개 기업 중 1 ~ 15번째 표시
           </div>
@@ -1031,7 +1110,8 @@
               <p class="text-xs text-[#8b95a1] mt-0.5">계속사업 연도별 총 예산(억 원) 및 전년 대비 증감</p>
             </div>
             <span
-              class="px-2 py-0.5 text-xs font-semibold bg-[#e6f6f1] text-[#00835f] rounded border border-[#b2e7d7] whitespace-nowrap shrink-0 self-start sm:self-auto">연평균 +5.6% 성장</span>
+              class="px-2 py-0.5 text-xs font-semibold bg-[#e6f6f1] text-[#00835f] rounded border border-[#b2e7d7] whitespace-nowrap shrink-0 self-start sm:self-auto">연평균
+              +5.6% 성장</span>
           </div>
           <div class="h-64 relative">
             <canvas id="chart-recurring-trend"></canvas>
@@ -1046,7 +1126,8 @@
               <p class="text-xs text-[#8b95a1] mt-0.5">2026년 기준 계속사업 수주 총액 TOP 기업</p>
             </div>
             <span
-              class="px-2 py-0.5 text-xs font-semibold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">수주 실적 기준</span>
+              class="px-2 py-0.5 text-xs font-semibold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">수주
+              실적 기준</span>
           </div>
           <div class="h-64 relative">
             <canvas id="chart-recurring-market"></canvas>
@@ -1144,7 +1225,8 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-2 border-t border-[#e5e8eb] text-xs gap-2">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between pt-2 border-t border-[#e5e8eb] text-xs gap-2">
           <div class="text-[#6c757d] font-medium">
             검색 결과: <strong id="rec-filtered-count" class="text-[#1543a3] font-bold">36</strong>건
           </div>
@@ -1201,7 +1283,8 @@
             <span id="modal-stage-badge"
               class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">본공고</span>
             <span id="modal-tier-badge"
-              class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">5억 미만</span>
+              class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">5억
+              미만</span>
             <span id="modal-category-badge"
               class="px-2 py-0.5 text-xs font-semibold rounded bg-[#f1f3f5] text-[#495057] border border-[#dee2e6] whitespace-nowrap shrink-0">시스템/SW구축</span>
             <span id="modal-contract-badge"
@@ -1219,7 +1302,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#f8f9fa] p-3 rounded border border-[#dee2e6]">
           <div>
             <span class="text-[#6c757d] block text-xs">배정예산 (원)</span>
-            <span id="modal-budget" class="text-base sm:text-lg font-extrabold text-[#1543a3] whitespace-nowrap">-- 원</span>
+            <span id="modal-budget" class="text-base sm:text-lg font-extrabold text-[#1543a3] whitespace-nowrap">--
+              원</span>
           </div>
           <div>
             <span class="text-[#6c757d] block text-xs">추정가격 (원)</span>
@@ -1279,13 +1363,15 @@
               과거 3개년 수주 실적 크로스 분석 (투찰 전략)
             </div>
             <span id="modal-cross-match-badge"
-              class="px-2 py-0.5 text-[10px] font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">연계 완료</span>
+              class="px-2 py-0.5 text-[10px] font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">연계
+              완료</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
             <div class="bg-white p-2.5 rounded border border-[#dee2e6]">
               <span class="text-[#8b95a1] block text-[11px]">전년도/기존 수주 기업</span>
-              <strong id="modal-cross-incumbent" class="text-[#071952] font-bold text-xs sm:text-sm break-keep">--</strong>
+              <strong id="modal-cross-incumbent"
+                class="text-[#071952] font-bold text-xs sm:text-sm break-keep">--</strong>
             </div>
             <div class="bg-white p-2.5 rounded border border-[#dee2e6]">
               <span class="text-[#8b95a1] block text-[11px]">과거 실적 기반 추천 투찰가</span>

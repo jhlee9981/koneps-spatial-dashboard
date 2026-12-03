@@ -16,6 +16,31 @@ const PRESPEC_BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ao/HrcspSsstndrdI
 const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물"];
 const { parseBidNoticeQualifications, parsePreSpecDocumentQualifications } = require('./noticeParser');
 
+function isCancelledNotice(item) {
+  if (!item) return false;
+  if (item.isCancelled === true) return true;
+  const kind = String(item.ntceKindNm || "").trim();
+  const reason = String(item.chgNtceRsn || "").trim();
+  const title = String(item.bidNtceNm || "").trim();
+  if (kind.includes("취소")) return true;
+  if (/\[?\s*취소\s*공고\s*\]?/.test(reason)) return true;
+  if (/^\s*\[?\s*취소\s*공고\s*\]?/.test(title)) return true;
+  return false;
+}
+
+function isReNotice(item) {
+  if (!item) return false;
+  if (item.isPreSpec || item.stageType === "사전규격") return false;
+  if (item.isReNotice === true) return true;
+  const kind = String(item.ntceKindNm || "").trim();
+  const reYn = String(item.reNtceYn || "").trim().toUpperCase();
+  const title = String(item.bidNtceNm || "").trim();
+  if (kind.includes("재공고")) return true;
+  if (reYn === "Y") return true;
+  if (/재공고/.test(title)) return true;
+  return false;
+}
+
 function inferCategory(title) {
   const t = title || "";
   if (/디지털트윈|3차원|3D|실감모형|LOD|가상공간/.test(t)) return "디지털트윈/융합";
@@ -232,6 +257,10 @@ async function fetchKonepsBids({
     const proj = {
       bidNtceNo: fullNo,
       bidNtceOrd: item.bidNtceOrd || "000",
+      ntceKindNm: item.ntceKindNm || "등록공고",
+      reNtceYn: item.reNtceYn || "",
+      chgNtceRsn: item.chgNtceRsn || "",
+      isCancelled: isCancelledNotice(item),
       bidNtceNm: item.bidNtceNm || "",
       ntceInsttNm: item.ntceInsttNm || "조달청",
       dminsttNm: item.dminsttNm || item.ntceInsttNm || "",
@@ -272,7 +301,8 @@ async function fetchKonepsBids({
       techAbltEvlRt: item.techAbltEvlRt || "",
       bidPrceEvlRt: item.bidPrceEvlRt || "",
       bfSpecRgstNo: item.bfSpecRgstNo || "",
-      stageType: "본공고",
+      stageType: isReNotice(item) ? "재공고" : "본공고",
+      isReNotice: isReNotice(item),
       isPreSpec: false,
       summary: `${item.dminsttNm || item.ntceInsttNm}에서 발주한 ${item.bidNtceNm} 실제 조달청 나라장터 공고입니다.`
     };
@@ -843,6 +873,8 @@ module.exports = {
   fetchBidPrtcptPsblRgn,
   fetchBidLicenseLimit,
   enrichBidsWithQualifications,
+  isCancelledNotice,
+  isReNotice,
   isValidKeywordMatch,
   inferCategory,
   inferOrgType,
