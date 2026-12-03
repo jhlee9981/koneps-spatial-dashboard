@@ -215,6 +215,7 @@ function mergeLiveBidRecords(diskBids, freshBids, freshPreSpecs = []) {
       merged.licenseSource = prev.licenseSource || (merged.licenseLimits.length > 0 ? 'koneps_api' : 'none');
       if (prev.noticeSourceFile) merged.noticeSourceFile = prev.noticeSourceFile;
       if (prev.docDirectProducts) merged.docDirectProducts = prev.docDirectProducts;
+      if (prev.docEnterpriseSizeLimit) merged.docEnterpriseSizeLimit = prev.docEnterpriseSizeLimit;
       if (prev.docQualificationChecked) merged.docQualificationChecked = true;
       merged.qualificationFetched = true;
       merged.qualificationFetchedAt = prev.qualificationFetchedAt;
@@ -280,6 +281,7 @@ function mergeLiveBidRecords(diskBids, freshBids, freshPreSpecs = []) {
       mergedPs.licenseLimits = prev.licenseLimits || [];
       mergedPs.licenseLimitGroups = prev.licenseLimitGroups || {};
       mergedPs.docDirectProducts = prev.docDirectProducts || [];
+      if (prev.docEnterpriseSizeLimit) mergedPs.docEnterpriseSizeLimit = prev.docEnterpriseSizeLimit;
       mergedPs.licenseSource = prev.licenseSource || (mergedPs.licenseLimits.length > 0 ? 'spec_doc' : 'prespec_none');
       if (prev.noticeSourceFile) mergedPs.noticeSourceFile = prev.noticeSourceFile;
       if (prev.regionRestrictedInDoc) mergedPs.regionRestrictedInDoc = true;
@@ -579,6 +581,7 @@ const server = http.createServer(async (req, res) => {
           licenseSource: b.licenseSource || (isPreSpec ? 'prespec_none' : (licenseLimits.length > 0 ? 'koneps_api' : 'none')),
           noticeSourceFile: b.noticeSourceFile || null,
           docDirectProducts: docDps,
+          docEnterpriseSizeLimit: b.docEnterpriseSizeLimit || null,
           specDocFiles: Array.isArray(b.specDocFiles) ? b.specDocFiles : [],
           specDocParsed: !!b.specDocParsed,
           qualificationFetched: !!b.qualificationFetched,

@@ -106,6 +106,16 @@ let currentLiveRegionFilter = 'all'; // 'all' | 'nationwide' | 'restricted' | 's
 let currentLiveEligibilityFilter = 'all'; // 'all' | 'eligible' | 'eligible_nationwide' | 'eligible_gyeonggi' | 'partial_joint' | 'check_doc' | 'ineligible'
 const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470']);
 
+function getEnterpriseSizeBadgeHtml(limitType) {
+  if (limitType === 'sme') {
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="공고문 원문 감지 · 자사 중소기업 확인서 보유 충족">중소기업 제한 ✓</span>';
+  }
+  if (limitType === 'small_micro') {
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#d97706] border border-[#ffe066] whitespace-nowrap" title="공고문 원문 감지 · 보유 확인서의 소기업·소상공인 구분 확인 필요">소기업·소상공인 제한 (확인서 확인)</span>';
+  }
+  return '';
+}
+
 function getEligibilityBadgeHtml(ev) {
   if (!ev) return '';
   if (ev.status === 'eligible') {
@@ -445,7 +455,8 @@ function renderLiveQualificationBox(p, isMobile = false) {
       return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#d97706] border border-[#ffe066] whitespace-nowrap" title="규격서 원문 추출 · 자사 미보유 직생: ${d.code} ${d.name}">직생: [${String(d.code).slice(0, 4)}] ${d.name} (미보유)</span>`;
     }).join(' ');
 
-    const hasExtracted = licList.length > 0 || docDps.length > 0;
+    const entBadge = getEnterpriseSizeBadgeHtml(p.docEnterpriseSizeLimit || ev?.docEnterpriseSizeLimit);
+    const hasExtracted = licList.length > 0 || docDps.length > 0 || Boolean(entBadge);
     const fallbackNote = fileCnt > 0
       ? '규격서 내 업종·직생 미기재 (본공고 시 확정)'
       : '규격서 미첨부 (본공고 시 확정)';
@@ -461,7 +472,7 @@ function renderLiveQualificationBox(p, isMobile = false) {
             <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#d9480f] underline font-bold shrink-0">규격서 확인 →</button>
           </div>
           ${hasExtracted ? `
-            <div class="flex items-center flex-wrap gap-1 pt-0.5">${licHtml} ${dpTags}</div>
+            <div class="flex items-center flex-wrap gap-1 pt-0.5">${licHtml} ${dpTags} ${entBadge}</div>
             <div class="text-[10px] text-[#6c757d]">본공고 전환 시 최종 확정${ofclTxt ? ' · 담당: ' + ofclTxt : ''}</div>
           ` : `
             <div class="text-[10px] text-[#6c757d]">${fallbackNote}${ofclTxt ? ' · 담당: ' + ofclTxt : ''}</div>
@@ -473,7 +484,7 @@ function renderLiveQualificationBox(p, isMobile = false) {
       <div class="mt-1 mb-1 p-1.5 bg-[#fff9f2] border border-[#ffd8a8] rounded text-[11px] space-y-1">
         <div class="flex items-center flex-wrap gap-x-2 gap-y-1">
           ${statusPill}
-          ${hasExtracted ? `<div class="flex items-center flex-wrap gap-1">${licHtml} ${dpTags}</div>` : `<span class="text-[10px] text-[#6c757d]">${fallbackNote}</span>`}
+          ${hasExtracted ? `<div class="flex items-center flex-wrap gap-1">${licHtml} ${dpTags} ${entBadge}</div>` : `<span class="text-[10px] text-[#6c757d]">${fallbackNote}</span>`}
           <button onclick="event.stopPropagation(); openDetailModalById('${p.bidNtceNo}')" class="text-[10px] text-[#d9480f] underline font-bold hover:text-[#a63608] shrink-0 sm:ml-auto">규격서 확인 →</button>
         </div>
         <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 pt-0.5 border-t border-[#ffe8cc] text-[10px] text-[#6c757d]">
@@ -555,6 +566,11 @@ function renderLiveQualificationBox(p, isMobile = false) {
   } else if (p.prdctClsfcLmtYn === 'Y') {
     extraTags.push(`<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6fcf5] text-[#087f5b] border border-[#96f2d7] whitespace-nowrap">품명(직생): 공고서참조</span>`);
   }
+  const entLimitType = p.docEnterpriseSizeLimit || ev?.docEnterpriseSizeLimit || null;
+  const entBadgeHtml = getEnterpriseSizeBadgeHtml(entLimitType);
+  if (entBadgeHtml) {
+    extraTags.push(entBadgeHtml);
+  }
 
   if (isMobile) {
     return `
@@ -633,6 +649,11 @@ function renderDetailQualificationTable(p) {
       }).join('') + `</div>`
       : '<span class="text-[#6c757d]">규격서 내 직생 미기재 (본공고 시 확정)</span>';
 
+    const preEntVal = p.docEnterpriseSizeLimit || ev?.docEnterpriseSizeLimit || null;
+    const preEntRow = preEntVal
+      ? `<tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">기업규모 제한</th><td class="px-3 py-2">${getEnterpriseSizeBadgeHtml(preEntVal)} <span class="text-[11px] text-[#495057] ml-1">${preEntVal === 'sme' ? '자사 중소기업 확인서 보유 충족' : '보유 확인서 기업구분 확인 필요'}</span></td></tr>`
+      : '';
+
     return `
       <div class="w-full mb-2 p-2.5 rounded border ${bannerStyle} text-xs">
         <div class="font-bold">${ev?.label || '사전규격공개 단계 (본공고 전 규격 사전공개)'}</div>
@@ -641,6 +662,7 @@ function renderDetailQualificationTable(p) {
       <div class="w-full border-t-2 border-t-[#d9480f] border border-[#dee2e6] rounded-b overflow-hidden text-xs bg-white">
         <table class="w-full border-collapse">
           <tbody class="divide-y divide-[#e5e8eb]">
+            ${preEntRow}
             <tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">업종제한 (규격서)</th><td class="px-3 py-2">${licHtml}</td></tr>
             <tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">직접생산확인 (규격서)</th><td class="px-3 py-2">${dpHtml}</td></tr>
             <tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">사전규격등록번호</th><td class="px-3 py-2 font-mono font-bold text-[#212529]">${p.bfSpecRgstNo || p.bidNtceNo}</td></tr>
@@ -739,6 +761,12 @@ function renderDetailQualificationTable(p) {
     const dpHint = ev.needsDirectProdCheck
       ? '<div class="mt-1 text-[11px] text-[#087f5b]">· 세부품명(직생) 제한 공고입니다. 당사 보유 직생(8115169901 공간정보DB구축, 8111159901 정보시스템개발)과 첨부 공고문 대조를 권장합니다.</div>'
       : '';
+    const entLimitVal = p.docEnterpriseSizeLimit || ev.docEnterpriseSizeLimit || null;
+    const entHint = entLimitVal === 'sme'
+      ? '<div class="mt-1 text-[11px] text-[#00835f] font-semibold">· 중소기업 제한 공고 — 자사 보유 중소기업 확인서로 충족됩니다. ✓</div>'
+      : (entLimitVal === 'small_micro'
+        ? '<div class="mt-1 text-[11px] text-[#b45309] font-semibold">· 소기업·소상공인 제한 공고 — 보유 중소기업 확인서의 기업구분(소기업·소상공인 여부)을 확인해 주세요.</div>'
+        : '');
 
     eligBannerHtml = `
       <div class="w-full mb-2.5 p-3 rounded border ${bannerStyle} text-xs">
@@ -747,20 +775,30 @@ function renderDetailQualificationTable(p) {
             <span class="font-bold">자사 업등록 코드 대조 판정:</span>
             ${getEligibilityBadgeHtml(ev)}
           </div>
-          <span class="text-[10px] opacity-80">경기도 여주시 본사 · 업등록 밎 코드_261125.xlsx 기준</span>
+          <span class="text-[10px] opacity-80">경기도 여주시 본사 · 중소기업 확인서 · 업등록 밎 코드_261125.xlsx 기준</span>
         </div>
         <div class="mt-1 text-[11px] font-medium">${ev.reason}</div>
         ${matchedHtml}
         ${missingHtml}
         ${dpHint}
+        ${entHint}
       </div>
     `;
   }
+
+  const entLimitTableVal = p.docEnterpriseSizeLimit || ev?.docEnterpriseSizeLimit || null;
+  const entRowHtml = entLimitTableVal
+    ? `<tr>
+            <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">기업규모 제한</th>
+            <td class="px-3 py-2 text-[#212529]">${getEnterpriseSizeBadgeHtml(entLimitTableVal)} <span class="text-[11px] text-[#495057] ml-1">${entLimitTableVal === 'sme' ? '자사 중소기업 확인서 보유 충족' : '보유 확인서의 기업구분(소기업/소상공인) 확인 필요'}</span></td>
+          </tr>`
+    : '';
 
   return `${eligBannerHtml}
     <div class="w-full border-t-2 border-t-[#1543a3] border border-[#dee2e6] rounded-b overflow-hidden text-xs bg-white">
       <table class="w-full border-collapse">
         <tbody class="divide-y divide-[#e5e8eb]">
+          ${entRowHtml}
           <tr>
             <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">지역제한여부</th>
             <td class="px-3 py-2 text-[#212529]">${rgnLimitText}</td>

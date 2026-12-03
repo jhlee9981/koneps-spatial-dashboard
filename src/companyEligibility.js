@@ -7,8 +7,32 @@
 const COMPANY_PROFILE = {
   headquartersSido: '경기도',
   headquartersSigungu: '여주시',
-  headquartersLabel: '경기도 여주시'
+  headquartersLabel: '경기도 여주시',
+  hasSmeCertificate: true,
+  enterpriseSizeLabel: '중소기업 확인서 보유'
 };
+
+function buildEnterpriseSizeInfo(limitType) {
+  if (limitType === 'sme') {
+    return {
+      type: 'sme',
+      label: '중소기업 제한',
+      satisfied: Boolean(COMPANY_PROFILE.hasSmeCertificate),
+      needsCheck: false,
+      note: '자사 중소기업 확인서 보유 충족'
+    };
+  }
+  if (limitType === 'small_micro') {
+    return {
+      type: 'small_micro',
+      label: '소기업·소상공인 제한',
+      satisfied: false,
+      needsCheck: true,
+      note: '보유 확인서 기업구분(소기업·소상공인 여부) 확인 필요'
+    };
+  }
+  return null;
+}
 
 const COMPANY_LICENSES = [
   // 측량업 (5종)
@@ -201,12 +225,17 @@ function evaluateCompanyEligibility(bid) {
       reason = `규격서 원문 분석: 업종 미기재${dpSummary} (본공고 시 최종 확정)`;
     }
 
+    const preEnterpriseInfo = buildEnterpriseSizeInfo(bid?.docEnterpriseSizeLimit);
+    const entNote = preEnterpriseInfo
+      ? (preEnterpriseInfo.type === 'sme' ? ' · 중소기업 제한(확인서 보유 충족)' : ' · 소기업·소상공인 제한(확인서 구분 확인)')
+      : '';
+
     return {
       status: 'check_doc',
       ineligibleType: null,
       preSpecMatchState,
       label,
-      reason,
+      reason: reason + entNote,
       satisfiedGroupNo,
       matchedCodes,
       missingCodes,
@@ -215,6 +244,8 @@ function evaluateCompanyEligibility(bid) {
       licenseSource: bid?.licenseSource || (preLics.length > 0 ? 'spec_doc' : 'prespec_none'),
       noticeSourceFile: bid?.noticeSourceFile || null,
       docDirectProducts: preDocDps,
+      docEnterpriseSizeLimit: bid?.docEnterpriseSizeLimit || null,
+      enterpriseSizeInfo: preEnterpriseInfo,
       regionStatus: 'prespec',
       regionLabel: bid?.regionRestrictedInDoc ? '규격서 내 지역제한 문구 있음 (본공고 확정)' : '사전규격 (본공고 시 확정)',
       companySido: COMPANY_PROFILE.headquartersSido
@@ -294,6 +325,11 @@ function evaluateCompanyEligibility(bid) {
     : [];
   const licenseSource = bid?.licenseSource || (licList.length > 0 ? 'koneps_api' : 'none');
 
+  const enterpriseSizeInfo = buildEnterpriseSizeInfo(bid?.docEnterpriseSizeLimit);
+  const entNote = enterpriseSizeInfo
+    ? (enterpriseSizeInfo.type === 'sme' ? ' · 중소기업 확인서 충족' : ' · 소기업·소상공인 제한(보유 확인서 기업구분 확인)')
+    : '';
+
   const baseMeta = {
     satisfiedGroupNo,
     matchedCodes,
@@ -303,11 +339,14 @@ function evaluateCompanyEligibility(bid) {
     licenseSource,
     noticeSourceFile: bid?.noticeSourceFile || null,
     docDirectProducts,
+    docEnterpriseSizeLimit: bid?.docEnterpriseSizeLimit || null,
+    enterpriseSizeInfo,
     regionStatus: regionEval.status,
     regionLabel: regionEval.label,
     companySido: COMPANY_PROFILE.headquartersSido,
     companySigungu: COMPANY_PROFILE.headquartersSigungu,
-    companyHqLabel: COMPANY_PROFILE.headquartersLabel
+    companyHqLabel: COMPANY_PROFILE.headquartersLabel,
+    hasSmeCertificate: COMPANY_PROFILE.hasSmeCertificate
   };
 
   // (A) 타지역 제한 + 공동수급 불가 -> 업종과 무관하게 즉시 지원 불가
@@ -353,7 +392,7 @@ function evaluateCompanyEligibility(bid) {
         status: 'eligible',
         ineligibleType: null,
         label: '지원 가능',
-        reason: `업종 ${totalReq}/${totalReq} 충족${subNote}${srcNote} + ${rgnTag}${dpNote}`
+        reason: `업종 ${totalReq}/${totalReq} 충족${subNote}${srcNote} + ${rgnTag}${dpNote}${entNote}`
       };
     }
 
@@ -390,7 +429,7 @@ function evaluateCompanyEligibility(bid) {
         status: 'check_doc',
         ineligibleType: null,
         label: '공고서 확인',
-        reason: `${rgnTag} · 전산 업종코드 미등록 (첨부 공고문 제4조 입찰참가자격 확인 필요)`
+        reason: `${rgnTag}${entNote} · 전산 업종코드 미등록 (첨부 공고문 제4조 입찰참가자격 확인 필요)`
       };
     }
     if (regionEval.status === 'check_sigungu') {

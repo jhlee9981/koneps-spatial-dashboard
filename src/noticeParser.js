@@ -476,13 +476,55 @@ function parseQualificationsFromText(fullText) {
   // 지역제한 문구 확인 (전산에 지역이 누락된 경우 보조 확인용)
   const regionRestrictedInDoc = /(?:주된\s*영업소의?\s*소재지|본사\s*소재지)[^.\n]{0,60}(?:두|있어야|소재한)/.test(compact);
 
+  // 기업규모 제한 문구 추출 (PDF 줄바꿈 분절 대응 포함: '소기업·\n소상공인', '중소\n기업' 등)
+  const enterpriseSizeLimit = extractEnterpriseSizeLimit(compact);
+
   return {
     licenses: foundLicenses,
     groups,
     directProducts,
     regionRestrictedInDoc,
+    enterpriseSizeLimit,
     excerpt: compact.slice(0, 600).trim()
   };
+}
+
+/**
+ * 공고문·제안요청서 원문에서 기업규모 제한('sme' | 'small_micro' | null) 추출
+ * - PDF 줄바꿈 분절('소기업·\n소상공인', '중소\n기업 확인서' 등) 정규화 후 판별
+ */
+function extractEnterpriseSizeLimit(text) {
+  if (!text) return null;
+  // 줄바꿈으로 갈라진 한글/기호 병합 (PDF 줄바꿈 분절 대응)
+  const joined = String(text)
+    .replace(/([가-힣·ㆍ.,()「」])\s*\r?\n\s*([가-힣·ㆍ.,()「」])/g, '$1$2')
+    .replace(/\s+/g, ' ');
+
+  // 1) 법령상 '소기업 / 소상공인' 명시적 제한 (확인서 명칭 '<중·소기업·소상공인 확인서>'가 함께 기재되어도 실제 자격이 소기업·소상공인 제한이면 small_micro 우선)
+  const hasExplicitSmallMicroClause =
+    /「?중소기업기본법」?\s*제?\s*2조(?:\s*제?\s*2항)?에\s*따른\s*소기업/.test(joined) ||
+    /「?소상공인(?:기본법|보호\s*및\s*지원에\s*관한\s*법률)」?\s*제?\s*2조에\s*따른\s*소상공인/.test(joined) ||
+    /(?<!중\s*[·ㆍ.,]?\s*)소기업\s*(?:또는|및|,)\s*소상공인/.test(joined) ||
+    /(?<!중\s*[·ㆍ.,]?\s*)소기업\s*[·ㆍ.,/]\s*소상공인\s*(?:확인서|로서|에\s*한|만|제한|대상|기업)/.test(joined) ||
+    /(?<!중\s*[·ㆍ.,]?\s*)소기업\s*확인서/.test(joined) ||
+    /(?<!중\s*[·ㆍ.,]?\s*)소상공인\s*확인서/.test(joined);
+
+  // 2) '중소기업(중기업 포함)' 명시적 허용/제한
+  const hasExplicitSmeClause =
+    /「?중소기업기본법」?\s*제?\s*2조에\s*따른\s*중소기업(?:자)?/.test(joined) ||
+    /중소기업자\s*(?:간\s*경쟁|로서|에\s*한|만\s*참가|만\s*입찰)/.test(joined) ||
+    /중소기업\s*(?:제한|전용|간\s*경쟁|에\s*한하여|만\s*참여)/.test(joined) ||
+    /(?<!「)중소기업\s*확인서/.test(joined) ||
+    /중\s*[·ㆍ.,]\s*소기업(?:\s*[·ㆍ.,]\s*소상공인)?\s*확인서/.test(joined) ||
+    /중소기업\s*[·ㆍ.,]\s*소상공인\s*확인서/.test(joined);
+
+  if (hasExplicitSmallMicroClause) {
+    return 'small_micro';
+  }
+  if (hasExplicitSmeClause) {
+    return 'sme';
+  }
+  return null;
 }
 
 function parseContentDispositionFilename(cd) {
@@ -498,8 +540,45 @@ function parseContentDispositionFilename(cd) {
   return '';
 }
 
+function getFileExtRank(fileName) {
+  const fn = String(fileName || '').toLowerCase();
+  if (fn.endsWith('.hwpx')) return 1;
+  if (fn.endsWith('.pdf')) return 2;
+  if (fn.endsWith('.hwp')) return 3;
+  return 99;
+}
+
+function getFileBaseNameKey(fileName) {
+  return String(fileName || '')
+    .trim()
+    .replace(/\.(?:hwpx|pdf|hwp)$/i, '')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+function getAttachmentPriorityTier(f) {
+  const fn = String(f?.fileName || '');
+  const dt = String(f?.docType || '');
+  const combined = `${dt} ${fn}`;
+  // 1순위: 공고문 (특수조건/일반조건/과업/제안요청서/내역서 제외)
+  if (/(?:공고문|입찰공고|재공고|견적공고|공고)/.test(combined) && !/특수조건|일반조건|과업|제안요청|규격서|내역서|산출/.test(fn)) {
+    return 1;
+  }
+  // 2순위: 제안요청서 / 설계지침서 / 규격서 / 입찰유의서
+  if (/제안요청|RFP|설계지침|규격서|규격|입찰유의|입찰안내|제안안내/i.test(combined)) {
+    return 2;
+  }
+  // 3순위: 과업지시서 / 과업내용서 / 용역설명서
+  if (/과업|설명서|설계서/.test(combined)) {
+    return 3;
+  }
+  return 4;
+}
+
 /**
- * 단일 공고의 공식 공고문 첨부파일(.hwpx 우선, 없으면 .pdf, 없으면 .hwp)을 다운로드하여 입찰참가자격 원문 파싱
+ * 단일 공고의 공식 첨부파일을 우선순위(공고문 -> 제안요청서/설계지침서/규격서 -> 과업지시서)로 자동 폴백 파싱
+ * - 동일 파일명의 .hwpx/.pdf/.hwp 중복 다운로드 방지 (성공 시 중복 파일 스킵)
+ * - 업종코드·직생코드·기업규모 제한(중소기업 / 소기업·소상공인) 통합 추출
  */
 async function parseBidNoticeQualifications(bid, { fetchBidAttachments, serviceKey }) {
   const cleanNo = (bid.bidNtceNo || '').split('-')[0];
@@ -511,65 +590,117 @@ async function parseBidNoticeQualifications(bid, { fetchBidAttachments, serviceK
     files = await fetchBidAttachments({ bidNtceNo: cleanNo, bidNtceOrd: '000', serviceKey });
   }
   if (!files || files.length === 0) {
-    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [] };
+    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [], enterpriseSizeLimit: null };
   }
 
-  // 공고문 파일 우선 선별 (과업지시서/특수조건보다 공고문 우선)
-  const noticeFiles = files.filter(f =>
-    ((f.docType || '').includes('공고') || (f.fileName || '').includes('공고')) &&
-    !/특수조건|일반조건|과업/.test(f.fileName || '')
-  );
-  const candidates = noticeFiles.length > 0 ? noticeFiles : files;
-
-  // 1순위 .hwpx, 2순위 .pdf, 3순위 .hwp
-  const targetFile =
-    candidates.find(f => /\.hwpx$/i.test(f.fileName || '')) ||
-    candidates.find(f => /\.pdf$/i.test(f.fileName || '')) ||
-    candidates.find(f => /\.hwp$/i.test(f.fileName || ''));
-
-  if (!targetFile || !targetFile.fileUrl) {
-    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [] };
-  }
-
-  try {
-    const res = await fetch(targetFile.fileUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(12000)
+  // 파싱 가능한 문서(.hwpx/.pdf/.hwp)만 선별 후 우선순위 티어 + 확장자 순 정렬
+  const parseable = files
+    .filter(f => f && f.fileUrl && getFileExtRank(f.fileName) < 99)
+    .sort((a, b) => {
+      const tierDiff = getAttachmentPriorityTier(a) - getAttachmentPriorityTier(b);
+      if (tierDiff !== 0) return tierDiff;
+      return getFileExtRank(a.fileName) - getFileExtRank(b.fileName);
     });
-    if (!res.ok) {
-      return { parsed: false, sourceFile: targetFile.fileName, licenses: [], groups: {}, directProducts: [] };
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    const text = await extractNoticeText(buf, targetFile.fileName);
-    if (!text || text.trim().length < 30) {
-      return { parsed: false, sourceFile: targetFile.fileName, licenses: [], groups: {}, directProducts: [] };
-    }
 
-    const result = parseQualificationsFromText(text);
-    if (!result) {
-      return { parsed: false, sourceFile: targetFile.fileName, licenses: [], groups: {}, directProducts: [] };
-    }
-
-    return {
-      parsed: true,
-      sourceFile: targetFile.fileName,
-      licenses: result.licenses,
-      groups: result.groups,
-      directProducts: result.directProducts,
-      regionRestrictedInDoc: result.regionRestrictedInDoc
-    };
-  } catch (err) {
-    return { parsed: false, sourceFile: targetFile.fileName, licenses: [], groups: {}, directProducts: [], error: err.message };
+  if (parseable.length === 0) {
+    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [], enterpriseSizeLimit: null };
   }
+
+  const parsedBasenames = new Set();
+  const licMap = new Map();
+  const dpMap = new Map();
+  let mergedGroups = {};
+  let sourceFile = null;
+  let firstParsedFile = null;
+  let anyParsed = false;
+  let regionRestrictedInDoc = false;
+  let enterpriseSizeLimit = null;
+  let attemptedDocs = 0;
+
+  for (const targetFile of parseable) {
+    if (attemptedDocs >= 4) break;
+    const baseKey = getFileBaseNameKey(targetFile.fileName);
+    // 동일 파일명의 다른 확장자(.pdf/.hwp 등)가 이미 정상 파싱되었으면 중복 다운로드 방지
+    if (baseKey && parsedBasenames.has(baseKey)) continue;
+
+    attemptedDocs++;
+    try {
+      const res = await fetch(targetFile.fileUrl, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!res.ok) continue;
+
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > 15 * 1024 * 1024) continue;
+
+      const text = await extractNoticeText(buf, targetFile.fileName);
+      if (!text || text.trim().length < 30) continue;
+
+      anyParsed = true;
+      if (baseKey) parsedBasenames.add(baseKey);
+      if (!firstParsedFile) firstParsedFile = targetFile.fileName;
+
+      const result = parseQualificationsFromText(text);
+      if (!result) continue;
+
+      if (result.regionRestrictedInDoc) regionRestrictedInDoc = true;
+      if (result.enterpriseSizeLimit) {
+        // small_micro(더 엄격한 소기업·소상공인 제한) 또는 최초 감지값 우선 보존
+        if (!enterpriseSizeLimit || result.enterpriseSizeLimit === 'small_micro') {
+          enterpriseSizeLimit = result.enterpriseSizeLimit;
+        }
+      }
+
+      const foundLics = result.licenses || [];
+      const foundDps = result.directProducts || [];
+      if (foundLics.length > 0) {
+        if (!sourceFile) sourceFile = targetFile.fileName;
+        foundLics.forEach(l => {
+          if (!licMap.has(l.code)) licMap.set(l.code, l);
+        });
+        if (result.groups && Object.keys(result.groups).length > Object.keys(mergedGroups).length) {
+          mergedGroups = result.groups;
+        }
+      }
+      if (foundDps.length > 0) {
+        if (!sourceFile) sourceFile = targetFile.fileName;
+        foundDps.forEach(d => {
+          if (!dpMap.has(d.code)) dpMap.set(d.code, d);
+        });
+      }
+
+      // 업종코드 추출 성공 시 즉시 종료 (불필요한 추가 파일 다운로드 방지)
+      if (licMap.size > 0) break;
+    } catch {
+      continue;
+    }
+  }
+
+  const licenses = Array.from(licMap.values());
+  const directProducts = Array.from(dpMap.values());
+  if (licenses.length > 0 && Object.keys(mergedGroups).length === 0) {
+    mergedGroups = { '1': [...licenses] };
+  }
+
+  return {
+    parsed: anyParsed,
+    sourceFile: sourceFile || firstParsedFile,
+    licenses,
+    groups: mergedGroups,
+    directProducts,
+    regionRestrictedInDoc,
+    enterpriseSizeLimit
+  };
 }
 
 /**
- * 사전규격 첨부 규격서/제안요청서(specDocFiles: .hwp / .hwpx / .pdf) 원문에서 업종·직생 추출
+ * 사전규격 첨부 규격서/제안요청서(specDocFiles: .hwp / .hwpx / .pdf) 원문에서 업종·직생·기업규모 제한 추출
  */
 async function parsePreSpecDocumentQualifications(bid) {
   const specFiles = Array.isArray(bid?.specDocFiles) ? bid.specDocFiles : [];
   if (specFiles.length === 0) {
-    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [] };
+    return { parsed: false, sourceFile: null, licenses: [], groups: {}, directProducts: [], enterpriseSizeLimit: null };
   }
 
   const licMap = new Map();
@@ -577,6 +708,7 @@ async function parsePreSpecDocumentQualifications(bid) {
   let mergedGroups = {};
   let matchedSourceFile = null;
   let anyRegionNote = false;
+  let enterpriseSizeLimit = null;
   let parsedAnyFile = false;
 
   for (const f of specFiles.slice(0, 3)) {
@@ -609,6 +741,11 @@ async function parsePreSpecDocumentQualifications(bid) {
       if (!result) continue;
 
       if (result.regionRestrictedInDoc) anyRegionNote = true;
+      if (result.enterpriseSizeLimit) {
+        if (!enterpriseSizeLimit || result.enterpriseSizeLimit === 'small_micro') {
+          enterpriseSizeLimit = result.enterpriseSizeLimit;
+        }
+      }
 
       const hasHits = (result.licenses && result.licenses.length > 0) || (result.directProducts && result.directProducts.length > 0);
       if (hasHits && !matchedSourceFile) {
@@ -656,7 +793,8 @@ async function parsePreSpecDocumentQualifications(bid) {
     licenses,
     groups: mergedGroups,
     directProducts,
-    regionRestrictedInDoc: anyRegionNote
+    regionRestrictedInDoc: anyRegionNote,
+    enterpriseSizeLimit
   };
 }
 
@@ -667,6 +805,7 @@ module.exports = {
   extractNoticeText,
   extractQualificationSection,
   extractAllQualificationSections,
+  extractEnterpriseSizeLimit,
   parseQualificationsFromText,
   parseBidNoticeQualifications,
   parsePreSpecDocumentQualifications

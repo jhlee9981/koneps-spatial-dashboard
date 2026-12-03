@@ -625,6 +625,9 @@ async function enrichBidsWithQualifications(bids = [], {
               if (docRes.directProducts && docRes.directProducts.length > 0) {
                 b.docDirectProducts = docRes.directProducts;
               }
+              if (docRes.enterpriseSizeLimit) {
+                b.docEnterpriseSizeLimit = docRes.enterpriseSizeLimit;
+              }
             }
           }
 
@@ -656,6 +659,7 @@ async function enrichBidsWithQualifications(bids = [], {
           b.licenseLimits = (docRes && docRes.licenses) ? docRes.licenses : [];
           b.licenseLimitGroups = (docRes && docRes.groups) ? docRes.groups : {};
           b.docDirectProducts = (docRes && docRes.directProducts) ? docRes.directProducts : [];
+          b.docEnterpriseSizeLimit = (docRes && docRes.enterpriseSizeLimit) ? docRes.enterpriseSizeLimit : null;
           b.noticeSourceFile = (docRes && docRes.sourceFile) ? docRes.sourceFile : null;
           b.regionRestrictedInDoc = Boolean(docRes && docRes.regionRestrictedInDoc);
           b.licenseSource = (b.licenseLimits.length > 0 || b.docDirectProducts.length > 0) ? "spec_doc" : "prespec_none";

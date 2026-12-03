@@ -787,18 +787,45 @@
     "prtcptPsblRgns": [],
     "regionLimitYn": "N",
     "regionLimitLabel": "제한없음",
-    "licenseLimits": [],
-    "licenseLimitGroups": {},
-    "licenseSource": "none",
+    "licenseLimits": [
+      {
+        "rawName": "학술.연구용역/1169",
+        "name": "학술.연구용역",
+        "shortName": "학술·연구용역",
+        "code": "1169",
+        "permitted": "",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "학술.연구용역/1169",
+          "name": "학술.연구용역",
+          "shortName": "학술·연구용역",
+          "code": "1169",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        }
+      ]
+    },
+    "licenseSource": "notice_doc",
     "docQualificationChecked": true,
-    "noticeSourceFile": "입찰공고문_2026년 관광특구 평가를 위한 기초 데이터 분석 및 GIS 정보 구축.pdf",
+    "noticeSourceFile": "제안요청서_2026년 관광특구 평가를 위한 기초 데이터 분석 및 GIS 정보 구축.hwp",
     "qualificationFetched": true,
     "qualificationFetchedAt": "2026-12-03T04:45:49.545Z",
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01876197-000",
@@ -1696,7 +1723,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "Y",
-    "isReNotice": true
+    "isReNotice": true,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00310175",
@@ -2185,7 +2213,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00309966",
@@ -2621,7 +2650,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01868852-000",
@@ -3077,7 +3107,8 @@
     "docQualificationChecked": true,
     "noticeSourceFile": "공고문.pdf",
     "qualificationFetched": true,
-    "qualificationFetchedAt": "2026-12-03T05:55:24.510Z"
+    "qualificationFetchedAt": "2026-12-03T05:55:24.510Z",
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01867495-000",
@@ -3580,7 +3611,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01867080-000",
@@ -4453,7 +4485,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00308661",
@@ -5766,7 +5799,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01860551-000",
@@ -5986,7 +6020,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01860589-000",
@@ -6206,7 +6241,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01860541-000",
@@ -6529,7 +6565,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01857775-000",
@@ -6978,7 +7015,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "Y",
-    "isReNotice": true
+    "isReNotice": true,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01855086-000",
@@ -7665,7 +7703,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00305939",
@@ -8173,7 +8212,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01850693-000",
@@ -8503,7 +8543,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00305341",
@@ -10327,7 +10368,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "Y",
-    "isReNotice": true
+    "isReNotice": true,
+    "docEnterpriseSizeLimit": "sme"
   },
   {
     "bidNtceNo": "R26BK01843061-000",
@@ -10677,7 +10719,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01842862-000",
@@ -10820,7 +10863,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01842555-000",
@@ -11563,7 +11607,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "Y",
-    "isReNotice": true
+    "isReNotice": true,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01841129-000",
@@ -12108,7 +12153,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01838911-000",
@@ -12245,12 +12291,161 @@
     ],
     "regionLimitYn": "Y",
     "regionLimitLabel": "투찰제한",
-    "licenseLimits": [],
-    "licenseLimitGroups": {},
+    "licenseLimits": [
+      {
+        "rawName": "측량업(측지측량업)/5021",
+        "name": "측량업(측지측량업)",
+        "shortName": "측지측량업",
+        "code": "5021",
+        "permitted": "",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      },
+      {
+        "rawName": "측량업(기타-공공측량업)/5023",
+        "name": "측량업(기타-공공측량업)",
+        "shortName": "공공측량업",
+        "code": "5023",
+        "permitted": "[측량업(측지측량업)/5021]",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      },
+      {
+        "rawName": "측량업(기타-수치지도제작업)/5029",
+        "name": "측량업(기타-수치지도제작업)",
+        "shortName": "수치지도제작업",
+        "code": "5029",
+        "permitted": "",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      },
+      {
+        "rawName": "측량업(기타-지하시설물측량업)/5031",
+        "name": "측량업(기타-지하시설물측량업)",
+        "shortName": "지하시설물측량업",
+        "code": "5031",
+        "permitted": "",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      },
+      {
+        "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+        "shortName": "컴퓨터관련서비스사업",
+        "code": "1468",
+        "permitted": "",
+        "groups": [
+          "1"
+        ],
+        "source": "notice_doc"
+      }
+    ],
+    "licenseLimitGroups": {
+      "1": [
+        {
+          "rawName": "측량업(측지측량업)/5021",
+          "name": "측량업(측지측량업)",
+          "shortName": "측지측량업",
+          "code": "5021",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "측량업(기타-수치지도제작업)/5029",
+          "name": "측량업(기타-수치지도제작업)",
+          "shortName": "수치지도제작업",
+          "code": "5029",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "측량업(기타-지하시설물측량업)/5031",
+          "name": "측량업(기타-지하시설물측량업)",
+          "shortName": "지하시설물측량업",
+          "code": "5031",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        }
+      ],
+      "2": [
+        {
+          "rawName": "측량업(기타-공공측량업)/5023",
+          "name": "측량업(기타-공공측량업)",
+          "shortName": "공공측량업",
+          "code": "5023",
+          "permitted": "[측량업(측지측량업)/5021]",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "측량업(기타-수치지도제작업)/5029",
+          "name": "측량업(기타-수치지도제작업)",
+          "shortName": "수치지도제작업",
+          "code": "5029",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "측량업(기타-지하시설물측량업)/5031",
+          "name": "측량업(기타-지하시설물측량업)",
+          "shortName": "지하시설물측량업",
+          "code": "5031",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        },
+        {
+          "rawName": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+          "name": "소프트웨어사업자(컴퓨터관련서비스사업)",
+          "shortName": "컴퓨터관련서비스사업",
+          "code": "1468",
+          "permitted": "",
+          "groups": [
+            "1"
+          ],
+          "source": "notice_doc"
+        }
+      ]
+    },
     "qualificationFetched": true,
     "qualificationFetchedAt": "2026-12-01T04:35:21.300Z",
     "docQualificationChecked": true,
-    "licenseSource": "none",
+    "licenseSource": "notice_doc",
     "bfSpecRgstNo": "R26BD00272635",
     "stageType": "본공고",
     "isPreSpec": false,
@@ -12258,7 +12453,15 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "noticeSourceFile": "공고문(산척 명서 소규모공공하수처리시설 설치사업 GIS DB 구축 용역).pdf",
+    "docDirectProducts": [
+      {
+        "code": "8115169901",
+        "name": "공간정보DB구축서비스"
+      }
+    ],
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01838165-000",
@@ -13548,7 +13751,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BD00301293",
@@ -14856,7 +15060,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01825892-000",
@@ -15353,7 +15558,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01823777-000",
@@ -15981,7 +16187,8 @@
     "docQualificationChecked": true,
     "noticeSourceFile": "입찰공고서_(2026년도 다중군집 위성영상 구매 및 구독).hwpx",
     "qualificationFetched": true,
-    "qualificationFetchedAt": "2026-12-03T05:55:25.095Z"
+    "qualificationFetchedAt": "2026-12-03T05:55:25.095Z",
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01821234-000",
@@ -17033,7 +17240,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01819155-000",
@@ -18107,7 +18315,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01813917-000",
@@ -18481,7 +18690,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "N",
-    "isReNotice": false
+    "isReNotice": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01813398-000",
@@ -18701,7 +18911,8 @@
     "chgNtceRsn": "",
     "isCancelled": false,
     "reNtceYn": "Y",
-    "isReNotice": true
+    "isReNotice": true,
+    "docEnterpriseSizeLimit": "sme"
   },
   {
     "bidNtceNo": "R26BK01809317-000",
@@ -19625,7 +19836,8 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "docEnterpriseSizeLimit": "sme"
   },
   {
     "bidNtceNo": "R26BK01809913-000",
@@ -19687,7 +19899,8 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "noticeSourceFile": "붙임2) 과업지시서_영동 GIS DB 구축.hwp"
   },
   {
     "bidNtceNo": "R26BK01809856-000",
@@ -20692,7 +20905,8 @@
     "isPreSpec": false,
     "ntceKindNm": "등록공고",
     "chgNtceRsn": "",
-    "isCancelled": false
+    "isCancelled": false,
+    "docEnterpriseSizeLimit": "small_micro"
   },
   {
     "bidNtceNo": "R26BK01804698-000",
