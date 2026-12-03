@@ -108,10 +108,10 @@ const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '50
 
 function getEnterpriseSizeBadgeHtml(limitType) {
   if (limitType === 'sme') {
-    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="공고문 원문 감지 · 자사 중소기업 확인서 보유 충족">중소기업 제한 ✓</span>';
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="공고문 원문 감지 · 자사 소기업(중소기업) 확인서 보유 충족">중소기업 제한 ✓</span>';
   }
   if (limitType === 'small_micro') {
-    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fff9db] text-[#d97706] border border-[#ffe066] whitespace-nowrap" title="공고문 원문 감지 · 보유 확인서의 소기업·소상공인 구분 확인 필요">소기업·소상공인 제한 (확인서 확인)</span>';
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="공고문 원문 감지 · 자사 소기업 확인서 보유 충족">소기업·소상공인 제한 ✓</span>';
   }
   return '';
 }
@@ -651,7 +651,7 @@ function renderDetailQualificationTable(p) {
 
     const preEntVal = p.docEnterpriseSizeLimit || ev?.docEnterpriseSizeLimit || null;
     const preEntRow = preEntVal
-      ? `<tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">기업규모 제한</th><td class="px-3 py-2">${getEnterpriseSizeBadgeHtml(preEntVal)} <span class="text-[11px] text-[#495057] ml-1">${preEntVal === 'sme' ? '자사 중소기업 확인서 보유 충족' : '보유 확인서 기업구분 확인 필요'}</span></td></tr>`
+      ? `<tr><th class="w-32 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb]">기업규모 제한</th><td class="px-3 py-2">${getEnterpriseSizeBadgeHtml(preEntVal)} <span class="text-[11px] text-[#00835f] font-medium ml-1">${preEntVal === 'sme' ? '자사 소기업(중소기업) 확인서 보유 충족' : '자사 소기업 확인서 보유 충족'}</span></td></tr>`
       : '';
 
     return `
@@ -763,9 +763,9 @@ function renderDetailQualificationTable(p) {
       : '';
     const entLimitVal = p.docEnterpriseSizeLimit || ev.docEnterpriseSizeLimit || null;
     const entHint = entLimitVal === 'sme'
-      ? '<div class="mt-1 text-[11px] text-[#00835f] font-semibold">· 중소기업 제한 공고 — 자사 보유 중소기업 확인서로 충족됩니다. ✓</div>'
+      ? '<div class="mt-1 text-[11px] text-[#00835f] font-semibold">· 중소기업 제한 공고 — 자사 소기업(중소기업) 확인서로 충족됩니다. ✓</div>'
       : (entLimitVal === 'small_micro'
-        ? '<div class="mt-1 text-[11px] text-[#b45309] font-semibold">· 소기업·소상공인 제한 공고 — 보유 중소기업 확인서의 기업구분(소기업·소상공인 여부)을 확인해 주세요.</div>'
+        ? '<div class="mt-1 text-[11px] text-[#00835f] font-semibold">· 소기업·소상공인 제한 공고 — 자사 소기업 확인서로 충족됩니다. ✓</div>'
         : '');
 
     eligBannerHtml = `
@@ -775,7 +775,7 @@ function renderDetailQualificationTable(p) {
             <span class="font-bold">자사 업등록 코드 대조 판정:</span>
             ${getEligibilityBadgeHtml(ev)}
           </div>
-          <span class="text-[10px] opacity-80">경기도 여주시 본사 · 중소기업 확인서 · 업등록 밎 코드_261125.xlsx 기준</span>
+          <span class="text-[10px] opacity-80">경기도 여주시 본사 · 소기업 확인서 · 업등록 밎 코드_261125.xlsx 기준</span>
         </div>
         <div class="mt-1 text-[11px] font-medium">${ev.reason}</div>
         ${matchedHtml}
@@ -790,7 +790,7 @@ function renderDetailQualificationTable(p) {
   const entRowHtml = entLimitTableVal
     ? `<tr>
             <th class="w-28 sm:w-40 bg-[#f8f9fa] text-left px-3 py-2 font-bold text-[#343a40] border-r border-[#e5e8eb] align-top">기업규모 제한</th>
-            <td class="px-3 py-2 text-[#212529]">${getEnterpriseSizeBadgeHtml(entLimitTableVal)} <span class="text-[11px] text-[#495057] ml-1">${entLimitTableVal === 'sme' ? '자사 중소기업 확인서 보유 충족' : '보유 확인서의 기업구분(소기업/소상공인) 확인 필요'}</span></td>
+            <td class="px-3 py-2 text-[#212529]">${getEnterpriseSizeBadgeHtml(entLimitTableVal)} <span class="text-[11px] text-[#00835f] font-medium ml-1">${entLimitTableVal === 'sme' ? '자사 소기업(중소기업) 확인서 보유 충족' : '자사 소기업 확인서 보유 충족'}</span></td>
           </tr>`
     : '';
 

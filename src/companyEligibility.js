@@ -9,7 +9,9 @@ const COMPANY_PROFILE = {
   headquartersSigungu: '여주시',
   headquartersLabel: '경기도 여주시',
   hasSmeCertificate: true,
-  enterpriseSizeLabel: '중소기업 확인서 보유'
+  hasSmallEnterpriseCertificate: true,
+  enterpriseTier: 'small',
+  enterpriseSizeLabel: '소기업(중소기업) 확인서 보유'
 };
 
 function buildEnterpriseSizeInfo(limitType) {
@@ -19,16 +21,17 @@ function buildEnterpriseSizeInfo(limitType) {
       label: '중소기업 제한',
       satisfied: Boolean(COMPANY_PROFILE.hasSmeCertificate),
       needsCheck: false,
-      note: '자사 중소기업 확인서 보유 충족'
+      note: '자사 소기업(중소기업) 확인서 보유 충족'
     };
   }
   if (limitType === 'small_micro') {
+    const okSmall = Boolean(COMPANY_PROFILE.hasSmallEnterpriseCertificate);
     return {
       type: 'small_micro',
       label: '소기업·소상공인 제한',
-      satisfied: false,
-      needsCheck: true,
-      note: '보유 확인서 기업구분(소기업·소상공인 여부) 확인 필요'
+      satisfied: okSmall,
+      needsCheck: !okSmall,
+      note: okSmall ? '자사 소기업 확인서 보유 충족' : '보유 확인서 기업구분(소기업·소상공인 여부) 확인 필요'
     };
   }
   return null;
@@ -227,7 +230,9 @@ function evaluateCompanyEligibility(bid) {
 
     const preEnterpriseInfo = buildEnterpriseSizeInfo(bid?.docEnterpriseSizeLimit);
     const entNote = preEnterpriseInfo
-      ? (preEnterpriseInfo.type === 'sme' ? ' · 중소기업 제한(확인서 보유 충족)' : ' · 소기업·소상공인 제한(확인서 구분 확인)')
+      ? (preEnterpriseInfo.type === 'sme'
+        ? ' · 중소기업 제한(확인서 충족)'
+        : (preEnterpriseInfo.satisfied ? ' · 소기업·소상공인 제한(소기업 확인서 충족)' : ' · 소기업·소상공인 제한(확인서 구분 확인)'))
       : '';
 
     return {
@@ -327,7 +332,9 @@ function evaluateCompanyEligibility(bid) {
 
   const enterpriseSizeInfo = buildEnterpriseSizeInfo(bid?.docEnterpriseSizeLimit);
   const entNote = enterpriseSizeInfo
-    ? (enterpriseSizeInfo.type === 'sme' ? ' · 중소기업 확인서 충족' : ' · 소기업·소상공인 제한(보유 확인서 기업구분 확인)')
+    ? (enterpriseSizeInfo.type === 'sme'
+      ? ' · 중소기업 확인서 충족'
+      : (enterpriseSizeInfo.satisfied ? ' · 소기업 확인서 충족' : ' · 소기업·소상공인 제한(보유 확인서 기업구분 확인)'))
     : '';
 
   const baseMeta = {
