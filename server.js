@@ -60,12 +60,15 @@ function matchLicenses(p) {
     licenses.push({ category: '측량업', code: '5021', name: '측지측량업', fullName: '측량업(측지측량업)' });
   }
 
-  // 2. 직접생산확인 (8115169901, 8111159901)
+  // 2. 직접생산확인 (8115169901, 8111159901, 8111189901)
   if (/db|데이터|구축|현행화|갱신|공간정보|전산화|정비|속성|공간화/.test(text)) {
     licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
   }
-  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드|유지/.test(text)) {
+  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드/.test(text)) {
     licenses.push({ category: '직생', code: '8111159901', name: '정보시스템개발', fullName: '정보시스템개발서비스' });
+  }
+  if (/유지보수|유지관리|운영|위탁운영/.test(text)) {
+    licenses.push({ category: '직생', code: '8111189901', name: '정보시스템유지관리', fullName: '정보시스템유지관리서비스' });
   }
 
   // 3. SW사업자 (1468, 1426, 1469, 1470)

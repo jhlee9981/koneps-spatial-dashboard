@@ -55,12 +55,15 @@ function matchLicenses(p) {
     licenses.push({ category: '측량업', code: '5021', name: '측지측량업', fullName: '측량업(측지측량업)' });
   }
 
-  // 2. 직접생산확인 (8115169901, 8111159901)
+  // 2. 직접생산확인 (8115169901, 8111159901, 8111189901)
   if (/db|데이터|구축|현행화|갱신|공간정보|전산화|정비|속성|공간화/.test(text)) {
     licenses.push({ category: '직생', code: '8115169901', name: '공간정보DB구축', fullName: '공간정보DB구축서비스' });
   }
-  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드|유지/.test(text)) {
+  if (/시스템|개발|소프트웨어|sw|플랫폼|뷰어|웹|포털|고도화|클라우드/.test(text)) {
     licenses.push({ category: '직생', code: '8111159901', name: '정보시스템개발', fullName: '정보시스템개발서비스' });
+  }
+  if (/유지보수|유지관리|운영|위탁운영/.test(text)) {
+    licenses.push({ category: '직생', code: '8111189901', name: '정보시스템유지관리', fullName: '정보시스템유지관리서비스' });
   }
 
   // 3. SW사업자 (1468, 1426, 1469, 1470)
@@ -105,6 +108,7 @@ const LIVE_SEARCH_KEYWORDS = ['공간정보', '도로대장', 'GIS', '지하시�
 let currentLiveRegionFilter = 'all'; // 'all' | 'nationwide' | 'restricted' | 'sido:<시도명>'
 let currentLiveEligibilityFilter = 'all'; // 'all' | 'eligible' | 'eligible_nationwide' | 'eligible_gyeonggi' | 'partial_joint' | 'check_doc' | 'ineligible'
 const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470']);
+const COMPANY_DIRECT_PRODUCT_CODE_SET_UI = new Set(['8115169901', '8111159901', '8111189901']);
 
 function getEnterpriseSizeBadgeHtml(limitType) {
   if (limitType === 'sme') {
@@ -316,7 +320,7 @@ function toggleCompanyLicenseDrawer() {
   const willOpen = drawer.classList.contains('hidden');
   drawer.classList.toggle('hidden', !willOpen);
   if (txt) {
-    txt.innerText = willOpen ? '자사 보유 업등록 코드 닫기' : '자사 보유 업등록 코드 보기 (10종 · 직생 2종)';
+    txt.innerText = willOpen ? '자사 보유 업등록 코드 닫기' : '자사 보유 업등록 코드 보기 (10종 · 직생 3종)';
   }
 }
 
@@ -448,7 +452,7 @@ function renderLiveQualificationBox(p, isMobile = false) {
     }
 
     const dpTags = docDps.slice(0, 2).map(d => {
-      const isHeld = d.held !== undefined ? d.held : (d.code === '8115169901' || d.code === '8111159901');
+      const isHeld = d.held !== undefined ? d.held : COMPANY_DIRECT_PRODUCT_CODE_SET_UI.has(String(d.code || '').trim());
       if (isHeld) {
         return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb] whitespace-nowrap" title="규격서 원문 추출 · 자사 보유 직생: ${d.code} ${d.name}">직생: [${String(d.code).slice(0, 4)}] ${d.name} ✓</span>`;
       }
@@ -641,7 +645,7 @@ function renderDetailQualificationTable(p) {
 
     const dpHtml = docDps.length > 0
       ? `<div class="flex flex-wrap gap-1">` + docDps.map(d => {
-        const isHeld = d.held !== undefined ? d.held : (d.code === '8115169901' || d.code === '8111159901');
+        const isHeld = d.held !== undefined ? d.held : COMPANY_DIRECT_PRODUCT_CODE_SET_UI.has(String(d.code || '').trim());
         if (isHeld) {
           return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#e6f6f1] text-[#00835f] border border-[#96e3cb]">[${d.code}] ${d.name} (자사 보유 ✓)</span>`;
         }
@@ -759,7 +763,7 @@ function renderDetailQualificationTable(p) {
       ev.missingCodes.map(m => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-[#ffc9c9] text-[#c92a2a]">[${m.code}] ${m.name} ✕</span>`).join('') + '</div>'
       : '';
     const dpHint = ev.needsDirectProdCheck
-      ? '<div class="mt-1 text-[11px] text-[#087f5b]">· 세부품명(직생) 제한 공고입니다. 당사 보유 직생(8115169901 공간정보DB구축, 8111159901 정보시스템개발)과 첨부 공고문 대조를 권장합니다.</div>'
+      ? '<div class="mt-1 text-[11px] text-[#087f5b]">· 세부품명(직생) 제한 공고입니다. 당사 보유 직생(8115169901 공간정보DB구축, 8111159901 정보시스템개발, 8111189901 정보시스템유지관리)과 첨부 공고문 대조를 권장합니다.</div>'
       : '';
     const entLimitVal = p.docEnterpriseSizeLimit || ev.docEnterpriseSizeLimit || null;
     const entHint = entLimitVal === 'sme'

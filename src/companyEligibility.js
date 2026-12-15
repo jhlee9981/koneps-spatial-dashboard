@@ -1,7 +1,7 @@
 /**
- * 자사 보유 업등록 코드(10종) + 직접생산확인증명서(2종) + 본사 소재지(경기도 여주시) 기반
+ * 자사 보유 업등록 코드(10종) + 직접생산확인증명서(3종) + 본사 소재지(경기도 여주시) 기반
  * 조달청 입찰 지원 가능 여부 정밀 판정 엔진
- * 출처: 업등록 밎 코드_261125.xlsx & 자사 본사(경기도 여주시)
+ * 출처: 업등록 밎 코드_261125.xlsx & 직접생산확인증명서(제2026-0514-05420호) & 자사 본사(경기도 여주시)
  */
 
 const COMPANY_PROFILE = {
@@ -55,7 +55,8 @@ const COMPANY_LICENSES = [
 
 const COMPANY_DIRECT_PRODUCTS = [
   { category: '직접생산확인', code: '8115169901', name: '공간정보DB구축서비스', shortName: '공간정보DB구축' },
-  { category: '직접생산확인', code: '8111159901', name: '정보시스템개발서비스', shortName: '정보시스템개발' }
+  { category: '직접생산확인', code: '8111159901', name: '정보시스템개발서비스', shortName: '정보시스템개발' },
+  { category: '직접생산확인', code: '8111189901', name: '정보시스템유지관리서비스', shortName: '정보시스템유지관리', validUntil: '2028-12-13' }
 ];
 
 const COMPANY_LICENSE_CODE_SET = new Set(COMPANY_LICENSES.map(l => l.code));
