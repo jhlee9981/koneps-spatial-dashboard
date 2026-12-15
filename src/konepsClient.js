@@ -13,7 +13,7 @@
 const DEFAULT_SERVICE_KEY = process.env.KONEPS_API_KEY || "";
 const BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
 const PRESPEC_BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService";
-const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물", "항공사진", "위성영상"];
+const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물", "항공사진", "위성영상", "측량", "드론", "BIM"];
 const { parseBidNoticeQualifications, parsePreSpecDocumentQualifications } = require('./noticeParser');
 
 function isCancelledNotice(item) {
@@ -69,6 +69,9 @@ function inferKeyThemes(title) {
     "지하시설물": /지하공간|지하시설물|지하매설물|상하수도|가스배관/,
     "항공사진": /항공사진|정사영상|공간영상|도화/,
     "위성영상": /위성영상|원격탐사|위성|센서/,
+    "측량": /측량|노선측량|지형측량|지적측량|현황측량/,
+    "드론/무인비행": /드론|무인비행장치|UAV/i,
+    "BIM": /(?:^|[^A-Za-z])bim(?:[^A-Za-z]|$)/i,
     "지적재조사": /지적|연속지적/,
     "수치지도": /수치지도|국가기본도/,
     "클라우드": /클라우드|네이티브/,
@@ -138,6 +141,10 @@ function isValidKeywordMatch(title, kw) {
   if (kw.toUpperCase() === "GIS") {
     // DGIST, GIST, LOGIS, REGIST 등 영문 단어 일부 오매칭 제외 (GIS 단독, GISDB, 한글·기호 인접만 허용)
     return /(^|[^A-Za-z])GIS(DB|[^A-Za-z]|$)/i.test(title);
+  }
+  if (kw.toUpperCase() === "BIM") {
+    // 영문 단어 일부 오매칭 제외 (BIM 단독, 한글·기호 인접만 허용)
+    return /(^|[^A-Za-z])BIM([^A-Za-z]|$)/i.test(title);
   }
   return true;
 }
@@ -283,8 +290,9 @@ async function fetchKonepsBids({
       succBidAmt: null,
       succBidCorp: null,
       bidRate: null,
-      isUnder500M: budget < 500000000,
-      budgetTier: budget < 50000000 ? "5천만 미만" : (budget < 100000000 ? "5천만~1억" : (budget < 300000000 ? "1억~3억" : (budget < 500000000 ? "3억~5억" : "5억 이상"))),
+      isUnder500M: budget < 1000000000,
+      isUnder1000M: budget < 1000000000,
+      budgetTier: budget < 50000000 ? "5천만 미만" : (budget < 100000000 ? "5천만~1억" : (budget < 300000000 ? "1억~3억" : (budget < 500000000 ? "3억~5억" : (budget < 1000000000 ? "5억~10억" : "10억 이상")))),
       keyThemes: inferKeyThemes(item.bidNtceNm),
       searchKeywords: matchedKeyword ? [matchedKeyword] : [],
       // 조달청 OpenAPI 공식 입찰자격 기본 내장 필드
@@ -841,8 +849,9 @@ async function fetchKonepsPreSpecs({
       succBidAmt: null,
       succBidCorp: null,
       bidRate: null,
-      isUnder500M: budget < 500000000,
-      budgetTier: budget < 50000000 ? "5천만 미만" : (budget < 100000000 ? "5천만~1억" : (budget < 300000000 ? "1억~3억" : (budget < 500000000 ? "3억~5억" : "5억 이상"))),
+      isUnder500M: budget < 1000000000,
+      isUnder1000M: budget < 1000000000,
+      budgetTier: budget < 50000000 ? "5천만 미만" : (budget < 100000000 ? "5천만~1억" : (budget < 300000000 ? "1억~3억" : (budget < 500000000 ? "3억~5억" : (budget < 1000000000 ? "5억~10억" : "10억 이상")))),
       keyThemes: inferKeyThemes(title),
       searchKeywords: matchedKeyword ? [matchedKeyword] : [],
       ofclNm: item.ofclNm || "",

@@ -1,5 +1,5 @@
 /**
- * 2026 나라장터 공간정보 사업 [5억 미만 중점] 분석 스크립트
+ * 2026 나라장터 공간정보 사업 [10억 미만 중점] 분석 스크립트
  */
 
 // 전역 상태
@@ -15,7 +15,7 @@ let currentTab = 'projects';
 let currentFilters = {
   q: '',
   category: '전체',
-  budgetRange: '5억 미만',
+  budgetRange: '10억 미만',
   year: 'all',
   stage: '전체', // '전체', '본공고', '사전규격'
   contractMethod: '전체', // '전체', '제한경쟁', '수의계약', '일반/협상'
@@ -104,10 +104,10 @@ function normalizeBid(b) {
 
 let currentLiveQuickFilter = 'all';
 let currentLiveKeywordFilter = 'all';
-const LIVE_SEARCH_KEYWORDS = ['공간정보', '도로대장', 'GIS', '지하시설물', '항공사진', '위성영상'];
+const LIVE_SEARCH_KEYWORDS = ['공간정보', '도로대장', 'GIS', '지하시설물', '항공사진', '위성영상', '측량', '드론', 'BIM'];
 let currentLiveRegionFilter = 'all'; // 'all' | 'nationwide' | 'restricted' | 'sido:<시도명>'
 let currentLiveEligibilityFilter = 'all'; // 'all' | 'eligible' | 'eligible_nationwide' | 'eligible_gyeonggi' | 'partial_joint' | 'check_doc' | 'ineligible'
-const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470']);
+const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470', '6039']);
 const COMPANY_DIRECT_PRODUCT_CODE_SET_UI = new Set(['8115169901', '8111159901', '8111189901']);
 
 function getEnterpriseSizeBadgeHtml(limitType) {
@@ -243,7 +243,7 @@ function updateActiveFiltersSummary(totalCount) {
     }
   }
 
-  if (currentFilters.budgetRange && currentFilters.budgetRange !== '5억 미만') {
+  if (currentFilters.budgetRange && currentFilters.budgetRange !== '10억 미만') {
     tags.push(`예산: ${currentFilters.budgetRange}`);
   }
   if (currentFilters.stage && currentFilters.stage !== '전체') {
@@ -289,7 +289,7 @@ function resetAllAdvancedFilters() {
   if (sInput) sInput.value = '';
   document.getElementById('btn-clear-search')?.classList.add('hidden');
 
-  currentFilters.budgetRange = '5억 미만';
+  currentFilters.budgetRange = '10억 미만';
   currentFilters.category = '전체';
   currentFilters.year = 'all';
   currentFilters.stage = '전체';
@@ -297,7 +297,7 @@ function resetAllAdvancedFilters() {
   currentFilters.bookmarkOnly = false;
 
   document.getElementById('btn-filter-bookmark')?.classList.remove('bg-[#eef4ff]', 'text-[#1543a3]', 'border-[#1543a3]', 'font-bold');
-  filterBudgetRange('5억 미만');
+  filterBudgetRange('10억 미만');
   filterStage('전체');
   filterContractMethod('전체');
   filterCategory('전체');
@@ -320,7 +320,7 @@ function toggleCompanyLicenseDrawer() {
   const willOpen = drawer.classList.contains('hidden');
   drawer.classList.toggle('hidden', !willOpen);
   if (txt) {
-    txt.innerText = willOpen ? '자사 보유 업등록 코드 닫기' : '자사 보유 업등록 코드 보기 (10종 · 직생 3종)';
+    txt.innerText = willOpen ? '자사 보유 업등록 코드 닫기' : '자사 보유 업등록 코드 보기 (11종 · 직생 3종)';
   }
 }
 
@@ -867,7 +867,8 @@ function getBudgetTier(budget) {
   if (b < 100000000) return { label: '5천만~1억', color: 'bg-teal-100 text-teal-800 border-teal-300' };
   if (b < 300000000) return { label: '1억~3억', color: 'bg-blue-100 text-blue-800 border-blue-300' };
   if (b < 500000000) return { label: '3억~5억', color: 'bg-amber-100 text-amber-800 border-amber-300' };
-  return { label: '5억 이상', color: 'bg-purple-100 text-purple-800 border-purple-300' };
+  if (b < 1000000000) return { label: '5억~10억', color: 'bg-indigo-100 text-indigo-800 border-indigo-300' };
+  return { label: '10억 이상', color: 'bg-purple-100 text-purple-800 border-purple-300' };
 }
 
 const CATEGORY_COLORS = {
@@ -907,12 +908,12 @@ async function initApp() {
 
     const badge = document.getElementById('badge-total-count');
     if (badge && analyticsData?.under500M) {
-      badge.innerText = `5억미만 ${analyticsData.under500M.totalCount}건`;
+      badge.innerText = `10억미만 ${analyticsData.under500M.totalCount}건`;
     }
 
     const pastCountBadge = document.getElementById('badge-past-count');
     if (pastCountBadge) {
-      const pastU500 = allProjects.filter(p => (p.assignBdgtAmt || 0) < 500000000).length;
+      const pastU500 = allProjects.filter(p => (p.assignBdgtAmt || 0) < 1000000000).length;
       pastCountBadge.innerText = pastU500;
     }
     const yearAllBadge = document.getElementById('badge-year-all-count');
@@ -993,7 +994,7 @@ function switchTab(tabId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// 3. 5억 미만 중점 대시보드 렌더링 & 연도 전환
+// 3. 10억 미만 중점 대시보드 렌더링 & 연도 전환
 function setDashboardYear(year) {
   currentDashboardYear = year;
   document.querySelectorAll('.dashboard-year-btn').forEach(btn => {
@@ -1015,8 +1016,8 @@ function setDashboardYear(year) {
   const titleEl = document.getElementById('chart-monthly-title');
   if (titleEl) {
     titleEl.innerText = year === 'all'
-      ? '5억 미만 발주 추이 (1월 ~ 12월 시즌별 3개년 집계)'
-      : `5억 미만 발주 추이 (${year}년 1월 ~ 12월)`;
+      ? '10억 미만 발주 추이 (1월 ~ 12월 시즌별 3개년 집계)'
+      : `10억 미만 발주 추이 (${year}년 1월 ~ 12월)`;
   }
   renderDashboard();
 }
@@ -1053,7 +1054,8 @@ function renderUnder500BucketsCards(buckets) {
     { border: 'border-emerald-200', bg: 'bg-emerald-50/50', badge: 'bg-emerald-100 text-emerald-800' },
     { border: 'border-teal-200', bg: 'bg-teal-50/50', badge: 'bg-teal-100 text-teal-800' },
     { border: 'border-blue-200', bg: 'bg-blue-50/50', badge: 'bg-blue-100 text-blue-800' },
-    { border: 'border-amber-200', bg: 'bg-amber-50/50', badge: 'bg-amber-100 text-amber-800' }
+    { border: 'border-amber-200', bg: 'bg-amber-50/50', badge: 'bg-amber-100 text-amber-800' },
+    { border: 'border-indigo-200', bg: 'bg-indigo-50/50', badge: 'bg-indigo-100 text-indigo-800' }
   ];
 
   container.innerHTML = buckets.map((b, idx) => {
@@ -1096,7 +1098,7 @@ function renderUnder500MonthlyChart(curData, curScope = 'all') {
       datasets: [
         {
           type: 'line',
-          label: '5억미만 예산(억원)',
+          label: '10억미만 예산(억원)',
           data: budgets,
           borderColor: '#10b981',
           backgroundColor: '#10b981',
@@ -1107,7 +1109,7 @@ function renderUnder500MonthlyChart(curData, curScope = 'all') {
         },
         {
           type: 'bar',
-          label: '5억미만 공고건수',
+          label: '10억미만 공고건수',
           data: counts,
           backgroundColor: '#f59e0b',
           borderRadius: 6,
@@ -1340,8 +1342,8 @@ function renderRestrictedProjects(curScope = 'all') {
   const container = document.getElementById('highlight-under500-grid');
   if (!container) return;
 
-  // 1. Base list: past restricted competition projects under 500M
-  let list = allProjects.filter(p => (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) && (p.assignBdgtAmt || 0) < 500000000);
+  // 1. Base list: past restricted competition projects under 1B (10억 미만)
+  let list = allProjects.filter(p => (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) && (p.assignBdgtAmt || 0) < 1000000000);
 
   // 2. Year filter based on Dashboard scope
   if (curScope && curScope !== 'all') {
@@ -1369,7 +1371,7 @@ function renderRestrictedProjects(curScope = 'all') {
 
   const badgeCount = document.getElementById('badge-restricted-count');
   if (badgeCount) {
-    badgeCount.innerText = `총 ${cntAll}건 매칭 (${curScope === 'all' ? '3개년 종합 5억 미만' : curScope + '년 5억 미만'})`;
+    badgeCount.innerText = `총 ${cntAll}건 매칭 (${curScope === 'all' ? '3개년 종합 10억 미만' : curScope + '년 10억 미만'})`;
   }
 
   // 4. Apply selected license filter
@@ -1485,10 +1487,10 @@ function setAnalyticsYear(year) {
   }
   const badge = document.getElementById('analytics-scope-badge');
   if (badge) {
-    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 355건 / 466.1억원)';
-    else if (year === '2026') badge.innerText = '2026년 실측 (92건 / 130.6억원)';
-    else if (year === '2025') badge.innerText = '2025년 실측 (136건 / 174.0억원)';
-    else if (year === '2024') badge.innerText = '2024년 실측 (127건 / 161.5억원)';
+    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 380건 / 626.2억원)';
+    else if (year === '2026') badge.innerText = '2026년 실측 (100건 / 179.9억원)';
+    else if (year === '2025') badge.innerText = '2025년 실측 (145건 / 234.3억원)';
+    else if (year === '2024') badge.innerText = '2024년 실측 (135건 / 212.0억원)';
   }
   renderAnalyticsDeepDive();
 }
@@ -1516,7 +1518,7 @@ function renderAnalyticsYearlyTrendChart() {
       datasets: [
         {
           type: 'line',
-          label: '5억 미만 합산 예산 (억원)',
+          label: '10억 미만 합산 예산 (억원)',
           data: budgets,
           borderColor: '#10b981',
           backgroundColor: '#10b981',
@@ -1528,7 +1530,7 @@ function renderAnalyticsYearlyTrendChart() {
         },
         {
           type: 'bar',
-          label: '5억 미만 공고 건수 (건)',
+          label: '10억 미만 공고 건수 (건)',
           data: counts,
           backgroundColor: '#1543a3',
           borderRadius: 6,
@@ -1608,7 +1610,7 @@ function renderAnalyticsDeepDive() {
             type: 'bar',
             label: '공고 건수 (건)',
             data: counts,
-            backgroundColor: ['#6ee7b7', '#2dd4bf', '#60a5fa', '#f59e0b'],
+            backgroundColor: ['#6ee7b7', '#2dd4bf', '#60a5fa', '#f59e0b', '#6366f1'],
             borderRadius: 8,
             yAxisID: 'y',
             maxBarThickness: 45
@@ -1645,7 +1647,7 @@ function renderAnalyticsDeepDive() {
     });
   }
 
-  // 2) 5억 미만 계약 방식 차트 (chart-contract-methods)
+  // 2) 10억 미만 계약 방식 차트 (chart-contract-methods)
   const ctxContract = document.getElementById('chart-contract-methods')?.getContext('2d');
   if (ctxContract && u.contractMethods) {
     if (chartInstances['deepContract']) chartInstances['deepContract'].destroy();
@@ -1691,7 +1693,7 @@ function renderAnalyticsDeepDive() {
     }
   }
 
-  // 3) 5억 미만 수요기관 분포 차트 (chart-org-types)
+  // 3) 10억 미만 수요기관 분포 차트 (chart-org-types)
   const ctxOrg = document.getElementById('chart-org-types')?.getContext('2d');
   const orgs = curData.orgTypes || analyticsData.orgTypes || [];
   if (ctxOrg && orgs.length > 0) {
@@ -1735,7 +1737,7 @@ function renderAnalyticsDeepDive() {
     }
   }
 
-  // 4) 5억 미만 최다 발주 지자체 순위 차트 (chart-analytics-agencies)
+  // 4) 10억 미만 최다 발주 지자체 순위 차트 (chart-analytics-agencies)
   const ctxAgencies = document.getElementById('chart-analytics-agencies')?.getContext('2d');
   if (ctxAgencies && u.topAgencies) {
     if (chartInstances['deepAgencies']) chartInstances['deepAgencies'].destroy();
@@ -1787,7 +1789,7 @@ function renderAnalyticsDeepDive() {
  `).join('');
   }
 
-  // 6) 수주 기업 현황 테이블 (5억 미만 중점 분석)
+  // 6) 수주 기업 현황 테이블 (10억 미만 중점 분석)
   const winnersList = u.allWinners || curData.winStats?.allWinners || u.topWinners || curData.winStats?.topWinners || analyticsData.under500M?.allWinners || analyticsData.under500M?.topWinners || [];
   winnerTableState.data = winnersList;
   winnerTableState.page = 1;
@@ -1795,7 +1797,7 @@ function renderAnalyticsDeepDive() {
 }
 
 // ==========================================
-// 5억 미만 주요 수주 기업 전수 테이블 관리 상태 및 함수
+// 10억 미만 주요 수주 기업 전수 테이블 관리 상태 및 함수
 // ==========================================
 let winnerTableState = {
   page: 1,
@@ -1852,8 +1854,8 @@ function searchWinnerInProjects(corpName) {
   // 2. 과거 수주/개찰 실적 데이터가 포함되도록 projectViewSource를 'all'로 전환
   setProjectViewSource('all');
 
-  // 3. 5억 미만 사업 수주 목록에서 연계되었으므로 5억 미만 구간 필터 및 칩 활성화
-  filterBudgetRange('5억 미만');
+  // 3. 10억 미만 사업 수주 목록에서 연계되었으므로 10억 미만 구간 필터 및 칩 활성화
+  filterBudgetRange('10억 미만');
 
   // 4. 연도 필터는 3개년 전체 조회를 위해 'all'로 설정 및 칩 활성화
   filterProjectYear('all');
@@ -1895,7 +1897,7 @@ function downloadWinnersCsv() {
   }
 
   const csvRows = [];
-  csvRows.push(['순위', '기업명', '구분', '5억미만 수주건수', '5억미만 총수주금액(원)', '전체 수주건수', '전체 총수주금액(원)'].join(','));
+  csvRows.push(['순위', '기업명', '구분', '10억미만 수주건수', '10억미만 총수주금액(원)', '전체 수주건수', '전체 총수주금액(원)'].join(','));
 
   list.forEach((w, idx) => {
     const underCount = w.under500Count !== undefined ? w.under500Count : w.count;
@@ -1917,7 +1919,7 @@ function downloadWinnersCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `5억미만_사업_주요수주기업_실적목록_${winnerTableState.excludePublic ? '민간기업' : '전체'}.csv`;
+  a.download = `10억미만_사업_주요수주기업_실적목록_${winnerTableState.excludePublic ? '민간기업' : '전체'}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1925,7 +1927,7 @@ function downloadWinnersCsv() {
 }
 
 // ==========================================
-// 5억 미만 수주 기업별 인라인 사업 목록 확장 로직
+// 10억 미만 수주 기업별 인라인 사업 목록 확장 로직
 // ==========================================
 const winnerExpandedRows = {};
 
@@ -1979,7 +1981,7 @@ function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'und
     return false;
   }).sort((a, b) => new Date(b.bidNtceDt) - new Date(a.bidNtceDt));
 
-  const under500Projects = matchedProjects.filter(p => (p.assignBdgtAmt || p.bsnsBdgtAmt || 0) < 500000000);
+  const under500Projects = matchedProjects.filter(p => (p.assignBdgtAmt || p.bsnsBdgtAmt || 0) < 1000000000);
   const displayList = filterMode === 'all' ? matchedProjects : under500Projects;
   const currentTotalAmount = displayList.reduce((acc, p) => acc + (p.assignBdgtAmt || p.bsnsBdgtAmt || 0), 0);
   const safeCorpAttr = corpName.replace(/"/g, '&quot;');
@@ -1994,16 +1996,16 @@ function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'und
             ${corpName} 수주 실적 상세 내역
           </span>
           <span class="text-xs px-2.5 py-0.5 rounded font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] shrink-0 whitespace-nowrap">
-            ${filterMode === 'all' ? '전체 사업' : '5억 미만 실적'}: ${displayList.length}건 (${formatMoney(currentTotalAmount)})
+            ${filterMode === 'all' ? '전체 사업' : '10억 미만 실적'}: ${displayList.length}건 (${formatMoney(currentTotalAmount)})
           </span>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- 5억 미만 vs 전체 토글 (다른 구간 실적이 있는 경우) -->
+          <!-- 10억 미만 vs 전체 토글 (다른 구간 실적이 있는 경우) -->
           ${matchedProjects.length > under500Projects.length ? `
             <div class="inline-flex rounded border border-[#ced4da] p-0.5 bg-[#f8f9fa] text-xs shrink-0">
               <button type="button" onclick="toggleWinnerProjectsInline(${idx}, '${safeCorpAttr}', ${underCount}, 'under500')" class="px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap ${filterMode === 'under500' ? 'bg-[#1543a3] text-white font-bold' : 'text-[#4e5968] hover:text-[#191f28]'}">
-                5억 미만 (${under500Projects.length}건)
+                10억 미만 (${under500Projects.length}건)
               </button>
               <button type="button" onclick="toggleWinnerProjectsInline(${idx}, '${safeCorpAttr}', ${underCount}, 'all')" class="px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap ${filterMode === 'all' ? 'bg-[#1543a3] text-white font-bold' : 'text-[#4e5968] hover:text-[#191f28]'}">
                 전체 실적 (${matchedProjects.length}건)
@@ -2197,7 +2199,7 @@ function renderAnalyticsWinnersTable() {
           ${hasOtherTiers ? `
             <span class="text-xs text-[#4e5968] font-medium whitespace-nowrap">${w.count}건 / ${formatMoney(w.totalWon)}</span>
           ` : `
-            <span class="text-xs text-[#8b95a1] whitespace-nowrap">5억미만 전담</span>
+            <span class="text-xs text-[#8b95a1] whitespace-nowrap">10억미만 전담</span>
           `}
         </td>
         <td class="py-2.5 px-3 text-center whitespace-nowrap">
@@ -2341,12 +2343,13 @@ function getFilteredProjects() {
   }
 
   const bRange = currentFilters.budgetRange;
-  if (bRange === '5억 미만') list = list.filter(p => (p.assignBdgtAmt || 0) < 500000000);
+  if (bRange === '10억 미만' || bRange === '5억 미만') list = list.filter(p => (p.assignBdgtAmt || 0) < 1000000000);
   else if (bRange === '5천만 미만') list = list.filter(p => (p.assignBdgtAmt || 0) < 50000000);
   else if (bRange === '5천만 ~ 1억') list = list.filter(p => p.assignBdgtAmt >= 50000000 && p.assignBdgtAmt < 100000000);
   else if (bRange === '1억 ~ 3억') list = list.filter(p => p.assignBdgtAmt >= 100000000 && p.assignBdgtAmt < 300000000);
   else if (bRange === '3억 ~ 5억') list = list.filter(p => p.assignBdgtAmt >= 300000000 && p.assignBdgtAmt < 500000000);
-  else if (bRange === '5억 이상') list = list.filter(p => p.assignBdgtAmt >= 500000000);
+  else if (bRange === '5억 ~ 10억') list = list.filter(p => p.assignBdgtAmt >= 500000000 && p.assignBdgtAmt < 1000000000);
+  else if (bRange === '10억 이상') list = list.filter(p => p.assignBdgtAmt >= 1000000000);
 
   if (currentFilters.q) {
     const q = currentFilters.q.toLowerCase().trim();
@@ -2694,15 +2697,15 @@ function filterBudgetRange(bRange) {
 }
 
 function toggleUnder500MOnly() {
-  if (currentFilters.budgetRange === '5억 미만') {
+  if (currentFilters.budgetRange === '10억 미만') {
     filterBudgetRange('전체');
     const txtEl = document.getElementById('banner-toggle-text');
-    if (txtEl) txtEl.innerText = '5억 미만 모드 켜기';
+    if (txtEl) txtEl.innerText = '10억 미만 모드 켜기';
     if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('all');
   } else {
-    filterBudgetRange('5억 미만');
+    filterBudgetRange('10억 미만');
     const txtEl = document.getElementById('banner-toggle-text');
-    if (txtEl) txtEl.innerText = '5억 미만 전용 필터 적용 중';
+    if (txtEl) txtEl.innerText = '10억 미만 전용 필터 적용 중';
     if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('under500');
   }
 }
@@ -2824,7 +2827,7 @@ function resetAllFilters() {
   }
   clearSearch();
   filterCategory('전체');
-  filterBudgetRange('5억 미만');
+  filterBudgetRange('10억 미만');
   if (currentFilters.bookmarkOnly) toggleBookmarkOnly();
   applyFilters();
 }
@@ -3070,9 +3073,9 @@ function exportToExcel() {
 
   const worksheet = XLSX.utils.json_to_sheet(exportData);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, '5억미만_공간정보사업_2026');
+  XLSX.utils.book_append_sheet(workbook, worksheet, '10억미만_공간정보사업_2026');
 
-  const filename = `나라장터_5억미만_공간정보사업_${new Date().toISOString().substring(0, 10)}.xlsx`;
+  const filename = `나라장터_10억미만_공간정보사업_${new Date().toISOString().substring(0, 10)}.xlsx`;
   XLSX.writeFile(workbook, filename);
 }
 
@@ -3120,7 +3123,7 @@ function processUploadedFile(file) {
           isSuccessBidded: false,
           succBidAmt: null,
           succBidCorp: null,
-          keyThemes: ['공간정보', '5억미만'],
+          keyThemes: ['공간정보', '10억미만'],
           summary: `${title} 엑셀 수기 업로드`
         };
       });
@@ -3143,7 +3146,7 @@ function processUploadedFile(file) {
 }
 
 async function resetDefaultDataset() {
-  if (!confirm('조달청 나라장터 공식 3개년(2024~2026년) 실측 투찰·계약 데이터셋(총 419건, 2026년 5억 미만 92건)으로 복원하시겠습니까?')) return;
+  if (!confirm('조달청 나라장터 공식 3개년(2024~2026년) 실측 투찰·계약 데이터셋(총 419건, 2026년 10억 미만 100건)으로 복원하시겠습니까?')) return;
   try {
     const res = await fetch('/api/projects/reset', { method: 'POST' });
     const data = await res.json();
@@ -3237,7 +3240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 과거 3개년(2024~2026) 계속사업 심층분석 & 2027 수주 공략 기능 모듈
 // ============================================================================
 
-let currentRecurringBudgetMode = 'under500'; // 'under500' (37건) or 'all' (48건)
+let currentRecurringBudgetMode = 'under500'; // 'under500' (10억 미만 41건) or 'all' (48건)
 
 async function fetchRecurringDataIfNeeded() {
   if (!recurringData) {
@@ -3281,25 +3284,29 @@ function setRecurringBudgetMode(mode) {
   const activeClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center';
   const inactiveClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center';
 
+  const allFam = recurringData?.data || [];
+  const u10Cnt = allFam.length > 0 ? allFam.filter(f => f.isUnder1000M ?? f.isUnder500M).length : 41;
+  const allCnt = allFam.length > 0 ? allFam.length : 48;
+
   if (mode === 'under500') {
     if (btnUnder500) btnUnder500.className = activeClass;
     if (btnAll) btnAll.className = inactiveClass;
-    if (tierEl && (tierEl.value === '전체' || tierEl.value === '5억 이상')) {
-      tierEl.value = '5억 미만';
+    if (tierEl && (tierEl.value === '전체' || tierEl.value === '10억 이상')) {
+      tierEl.value = '10억 미만';
     }
     if (badgeEl) {
       badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
-      badgeEl.innerHTML = '현재: <strong>5억 미만 계속사업 (37건)</strong> 표시 중';
+      badgeEl.innerHTML = `현재: <strong>10억 미만 계속사업 (${u10Cnt}건)</strong> 표시 중`;
     }
   } else {
     if (btnUnder500) btnUnder500.className = inactiveClass;
     if (btnAll) btnAll.className = activeClass;
-    if (tierEl && tierEl.value === '5억 미만') {
+    if (tierEl && tierEl.value === '10억 미만') {
       tierEl.value = '전체';
     }
     if (badgeEl) {
       badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
-      badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
+      badgeEl.innerHTML = `현재: <strong>전체 계속사업 (${allCnt}건)</strong> 표시 중`;
     }
   }
 
@@ -3312,15 +3319,18 @@ function onRecurringTierChange() {
   if (!tierEl) return;
   const val = tierEl.value;
 
-  if (val === '5억 미만') {
+  if (val === '10억 미만') {
     currentRecurringBudgetMode = 'under500';
-  } else if (val === '전체' || val === '5억 이상') {
+  } else if (val === '전체' || val === '10억 이상') {
     currentRecurringBudgetMode = 'all';
   }
 
   const btnUnder500 = document.getElementById('btn-rec-mode-under500');
   const btnAll = document.getElementById('btn-rec-mode-all');
   const badgeEl = document.getElementById('rec-current-mode-badge');
+  const allFam = recurringData?.data || [];
+  const u10Cnt = allFam.length > 0 ? allFam.filter(f => f.isUnder1000M ?? f.isUnder500M).length : 41;
+  const allCnt = allFam.length > 0 ? allFam.length : 48;
 
   const activeClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center';
   const inactiveClass = 'py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center';
@@ -3330,14 +3340,14 @@ function onRecurringTierChange() {
     if (btnAll) btnAll.className = inactiveClass;
     if (badgeEl) {
       badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
-      badgeEl.innerHTML = '현재: <strong>5억 미만 계속사업 (37건)</strong> 표시 중';
+      badgeEl.innerHTML = `현재: <strong>10억 미만 계속사업 (${u10Cnt}건)</strong> 표시 중`;
     }
   } else {
     if (btnUnder500) btnUnder500.className = inactiveClass;
     if (btnAll) btnAll.className = activeClass;
     if (badgeEl) {
       badgeEl.className = 'text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto';
-      badgeEl.innerHTML = '현재: <strong>전체 계속사업 (48건)</strong> 표시 중';
+      badgeEl.innerHTML = `현재: <strong>전체 계속사업 (${allCnt}건)</strong> 표시 중`;
     }
   }
 
@@ -3348,8 +3358,14 @@ function onRecurringTierChange() {
 function updateRecurringKpis() {
   if (!recurringData || !recurringData.data) return;
   const allFamilies = recurringData.data;
+  const under10Families = allFamilies.filter(f => f.isUnder1000M ?? f.isUnder500M);
+  const over10Count = allFamilies.length - under10Families.length;
+  const btnU10Span = document.getElementById('rec-btn-under500-count');
+  if (btnU10Span) btnU10Span.innerText = under10Families.length;
+  const btnAllSpan = document.getElementById('rec-btn-all-count');
+  if (btnAllSpan) btnAllSpan.innerText = allFamilies.length;
   const targetFamilies = (currentRecurringBudgetMode === 'under500')
-    ? allFamilies.filter(f => f.isUnder500M)
+    ? under10Families
     : allFamilies;
 
   const totalCount = targetFamilies.length;
@@ -3372,8 +3388,8 @@ function updateRecurringKpis() {
   const scopeDescEl = document.getElementById('kpi-rec-scope-desc');
   if (scopeDescEl) {
     scopeDescEl.innerText = (currentRecurringBudgetMode === 'under500')
-      ? '5억 미만 37건 (중소기업 최적)'
-      : '전체 48건 (5억미만 37건 + 5억이상 11건)';
+      ? `10억 미만 ${under10Families.length}건 (중소·중대형 타깃)`
+      : `전체 ${allFamilies.length}건 (10억미만 ${under10Families.length}건 + 10억이상 ${over10Count}건)`;
   }
 
   const budgetEl = document.getElementById('kpi-rec-total-budget');
@@ -3545,19 +3561,19 @@ function applyRecurringFilters() {
 
   let families = [...recurringData.data];
 
-  // 0. 예산 구간 / 5억 미만 필터
+  // 0. 예산 구간 / 10억 미만 필터
   const tierEl = document.getElementById('rec-select-tier');
-  const tierVal = tierEl ? tierEl.value : '5억 미만';
+  const tierVal = tierEl ? tierEl.value : '10억 미만';
 
-  if (tierVal === '5억 미만') {
-    families = families.filter(f => f.isUnder500M);
-  } else if (tierVal === '5억 이상') {
-    families = families.filter(f => !f.isUnder500M);
+  if (tierVal === '10억 미만' || tierVal === '5억 미만') {
+    families = families.filter(f => f.isUnder1000M ?? f.isUnder500M);
+  } else if (tierVal === '10억 이상') {
+    families = families.filter(f => !(f.isUnder1000M ?? f.isUnder500M));
   } else if (tierVal !== '전체') {
     families = families.filter(f => f.budgetTier === tierVal);
   } else {
     if (currentRecurringBudgetMode === 'under500') {
-      families = families.filter(f => f.isUnder500M);
+      families = families.filter(f => f.isUnder1000M ?? f.isUnder500M);
     }
   }
 
@@ -3701,7 +3717,7 @@ function renderRecurringFamiliesList(families) {
  </span>
  <span class="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800">${f.agency}</span>
  <span class="px-2.5 py-0.5 text-xs font-semibold rounded-lg ${catBadge.bg} ${catBadge.text}">${f.category}</span>
- ${f.isUnder500M ? '<span class="px-2 py-0.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">5억 미만</span>' : '<span class="px-2 py-0.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700">5억 이상</span>'}
+ ${(f.isUnder1000M ?? f.isUnder500M) ? '<span class="px-2 py-0.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">10억 미만</span>' : '<span class="px-2 py-0.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700">10억 이상</span>'}
  ${statusBadgeHtml}
  </div>
  <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-keep">${f.familyName}</h3>
@@ -3912,10 +3928,71 @@ function exportRecurringToExcel() {
 // 실시간 입찰공고 & 과거 수주 실적 통합 관제 모듈
 // ============================================================================
 
+let liveSyncPollTimer = null;
+let liveSyncPollAttempts = 0;
+
+function updateRefreshBtnSyncState(isSyncing, lastUpdatedAt = null) {
+  const btn = document.getElementById('btn-refresh-live-now');
+  if (!btn) return;
+  if (isSyncing) {
+    btn.innerHTML = `<svg class="w-3 h-3 animate-spin mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>최신 공고 동기화 중...</span>`;
+    btn.title = '조달청 OpenAPI에서 최신 공고·입찰자격을 수집 중입니다. 완료 시 자동으로 화면이 갱신됩니다.';
+  } else {
+    let timeSuffix = '';
+    if (lastUpdatedAt) {
+      const dt = new Date(lastUpdatedAt);
+      if (!isNaN(dt.getTime())) {
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        timeSuffix = ` (${hh}:${mm})`;
+      }
+    }
+    btn.innerHTML = `<svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><span>실시간 즉시 갱신${timeSuffix}</span>`;
+    btn.title = lastUpdatedAt ? `최종 조달청 동기화: ${new Date(lastUpdatedAt).toLocaleString('ko-KR')}` : '조달청 실시간 공고 즉시 갱신';
+  }
+}
+
+function scheduleLiveSyncPoll() {
+  if (liveSyncPollTimer) return;
+  liveSyncPollAttempts = 0;
+  const poll = async () => {
+    liveSyncPollAttempts++;
+    try {
+      const res = await fetch('/api/bids/live', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        const stillSyncing = Boolean(data.syncStatus?.isSyncing);
+        liveBidsData = (data.data || []).map(normalizeBid);
+        if (data.summary?.companyLicenses) {
+          renderCompanyLicenseDrawer(data.summary.companyLicenses, data.summary.companyDirectProducts);
+        }
+        updateLiveModeBadgesAndStrip();
+        renderProjectsList();
+        if (!stillSyncing) {
+          clearTimeout(liveSyncPollTimer);
+          liveSyncPollTimer = null;
+          updateRefreshBtnSyncState(false, data.syncStatus?.lastUpdatedAt);
+          if (typeof showToast === 'function') {
+            showToast('최신 조달청 공고·자격 정보가 자동 반영되었습니다.');
+          }
+          return;
+        }
+      }
+    } catch { }
+    if (liveSyncPollAttempts >= 18) {
+      liveSyncPollTimer = null;
+      updateRefreshBtnSyncState(false);
+      return;
+    }
+    liveSyncPollTimer = setTimeout(poll, 3000);
+  };
+  liveSyncPollTimer = setTimeout(poll, 3000);
+}
+
 async function fetchLiveBids(force = false) {
   try {
     const url = `/api/bids/live${force ? '?force=true' : ''}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       liveBidsData = (data.data || []).map(normalizeBid);
@@ -3925,6 +4002,15 @@ async function fetchLiveBids(force = false) {
         renderCompanyLicenseDrawer(summary.companyLicenses, summary.companyDirectProducts);
       }
       updateLiveModeBadgesAndStrip();
+
+      const isSyncing = Boolean(data.syncStatus?.isSyncing);
+      updateRefreshBtnSyncState(isSyncing, data.syncStatus?.lastUpdatedAt);
+      if (isSyncing && !force) {
+        scheduleLiveSyncPoll();
+      } else if (!isSyncing && liveSyncPollTimer) {
+        clearTimeout(liveSyncPollTimer);
+        liveSyncPollTimer = null;
+      }
     }
   } catch (err) {
     console.error('실시간 공고 로드 실패:', err);
@@ -3944,7 +4030,7 @@ function isBidClosed(b) {
 function updateLiveModeBadgesAndStrip() {
   const activePool = liveBidsData.filter(b => !isBidClosed(b));
   const closedPool = liveBidsData.filter(b => isBidClosed(b));
-  const pastUnder500Count = allProjects.filter(p => (p.assignBdgtAmt || 0) < 500000000).length;
+  const pastUnder500Count = allProjects.filter(p => (p.assignBdgtAmt || 0) < 1000000000).length;
 
   const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
   // 상단 4단 모드 전환 배지 (접수중 / 마감 / 계약완료 / 전체 통합)
@@ -3979,7 +4065,7 @@ function updateLiveModeBadgesAndStrip() {
   };
 
   // 요약 스트립 업데이트 (접수중 vs 마감 문구 동적 전환)
-  setTxt('strip-live-title', isClosedMode ? '접수 마감 5억 미만 (누적)' : '현재 접수중 5억 미만');
+  setTxt('strip-live-title', isClosedMode ? '접수 마감 10억 미만 (누적)' : '현재 접수중 10억 미만');
   setTxt('strip-live-count', pool.length);
   setTxt('strip-live-budget', (totalBudget / 100000000).toFixed(1));
   setTxt('strip-live-avg-label', `평균 ${avgBudget}억 / 공고`);
@@ -4056,14 +4142,16 @@ function updateLiveModeBadgesAndStrip() {
 async function refreshLiveBidsNow() {
   const btn = document.getElementById('btn-refresh-live-now');
   if (btn) {
-    btn.innerHTML = `<svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>조달청 수신중...</span>`;
+    updateRefreshBtnSyncState(true);
     btn.disabled = true;
   }
   await fetchLiveBids(true);
   renderProjectsList();
   if (btn) {
-    btn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> <span>실시간 즉시 갱신</span>`;
     btn.disabled = false;
+  }
+  if (typeof showToast === 'function') {
+    showToast('조달청 최신 실시간 공고로 갱신되었습니다.');
   }
 }
 
@@ -4324,7 +4412,7 @@ async function executeOpenApiRefresh() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         serviceKey: serviceKey || undefined,
-        keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보,도로대장,GIS,지하시설물,항공사진,위성영상',
+        keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보,도로대장,GIS,지하시설물,항공사진,위성영상,측량,드론,BIM',
         maxPages: parseInt(document.getElementById('select-openapi-pages')?.value || '3', 10)
       })
     });

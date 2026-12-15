@@ -144,15 +144,17 @@ function saveProjects(projects) {
 // 실시간 라이브 공고 캐시 & 실시간 API 수신기 (모듈 스코프)
 let cachedLiveBids = null;
 let lastLiveFetchTime = 0;
-const LIVE_CACHE_TTL_MS = 15 * 60 * 1000; // 15분 캐시 (Stale-While-Revalidate 패턴)
+const LIVE_CACHE_TTL_MS = 15 * 60 * 1000; // 15분 캐시 (Stale-While-Revalidate + Promise Coalescing)
 let isFetchingRealtime = false;
+let activeFetchPromise = null;
 
 function filterValidLiveBids(bids) {
   return (bids || []).filter(b => {
     const title = b.bidNtceNm || '';
-    // 공간정보/도로대장/지하시설물/항공사진/위성영상이 포함되어 있으면 통과, GIS만 있는 경우 DGIST/GIST 등 영문 오매칭 제외
-    if (/공간정보|도로대장|지하시설물|항공사진|위성영상/.test(title)) return true;
-    if (isValidKeywordMatch(title, 'GIS')) return true;
+    // 공간정보/도로대장/지하시설물/항공사진/위성영상/측량/드론/무인비행장치 포함 시 통과, GIS/BIM은 영문 단어 경계 검증
+    if (/공간정보|도로대장|지하시설물|항공사진|위성영상|측량|드론|무인비행장치/.test(title)) return true;
+    if (isValidKeywordMatch(title, 'GIS') && /gis/i.test(title)) return true;
+    if (isValidKeywordMatch(title, 'BIM') && /bim/i.test(title)) return true;
     return false;
   });
 }
@@ -301,6 +303,45 @@ function mergeLiveBidRecords(diskBids, freshBids, freshPreSpecs = []) {
   return Array.from(map.values()).sort((a, b) => (b.bidNtceDt || '').localeCompare(a.bidNtceDt || ''));
 }
 
+function startRealtimeRefreshTask(shouldFetchRemote = true) {
+  if (activeFetchPromise) {
+    return activeFetchPromise;
+  }
+  isFetchingRealtime = true;
+  activeFetchPromise = (async () => {
+    try {
+      let merged = cachedLiveBids && cachedLiveBids.length > 0
+        ? cachedLiveBids
+        : filterValidLiveBids(loadLiveBids());
+
+      if (shouldFetchRemote) {
+        console.log(`🌐 조달청 OpenAPI 실시간 본공고 + 사전규격 동시 호출 중 (키워드: ${DEFAULT_SEARCH_KEYWORDS.join(', ')})...`);
+        const [freshBids, freshPreSpecs] = await Promise.all([
+          fetchKonepsBids({ keywords: DEFAULT_SEARCH_KEYWORDS }),
+          fetchKonepsPreSpecs({ keywords: DEFAULT_SEARCH_KEYWORDS })
+        ]);
+        if ((freshBids && freshBids.length > 0) || (freshPreSpecs && freshPreSpecs.length > 0)) {
+          merged = mergeLiveBidRecords(loadLiveBids(), freshBids || [], freshPreSpecs || []);
+        }
+        console.log(`✅ 조달청 OpenAPI 실시간 수신 완료: 본공고 ${(freshBids || []).length}건, 사전규격 ${(freshPreSpecs || []).length}건 (누적 ${merged.length}건)`);
+      }
+
+      await enrichBidsWithQualifications(merged, { concurrency: 3, delayMs: 350 });
+      saveLiveBids(merged);
+      cachedLiveBids = merged;
+      lastLiveFetchTime = Date.now();
+      return merged;
+    } catch (err) {
+      console.error('실시간 OpenAPI 갱신 실패, 보관된 데이터 폴백 사용:', err.message);
+      return cachedLiveBids || filterValidLiveBids(loadLiveBids());
+    } finally {
+      isFetchingRealtime = false;
+      activeFetchPromise = null;
+    }
+  })();
+  return activeFetchPromise;
+}
+
 async function getLiveBidsRealtime(force = false) {
   if (!cachedLiveBids || cachedLiveBids.length === 0) {
     cachedLiveBids = filterValidLiveBids(loadLiveBids());
@@ -311,68 +352,31 @@ async function getLiveBidsRealtime(force = false) {
     (b.isPreSpec || b.stageType === '사전규격') ? !b.specDocParsed : !b.qualificationFetched
   );
 
-  // 1. 캐시가 유효하고 강제 갱신이 아니며 자격 정보도 모두 채워진 경우 즉시 반환 (0ms)
-  if (!force && !isExpired && !hasMissingQuals && cachedLiveBids && cachedLiveBids.length > 0) {
+  // 1. force=true 인 경우: 진행 중인 갱신 작업이 있더라도 완료될 때까지 대기 후 최신 데이터 반환 (예전 캐시 반환 방지)
+  if (force) {
+    if (activeFetchPromise) {
+      await activeFetchPromise;
+      // 방금 끝난 백그라운드 갱신이 10초 이내라면 재호출 없이 최신 결과 즉시 반환
+      if ((Date.now() - lastLiveFetchTime) < 10000 && cachedLiveBids && cachedLiveBids.length > 0) {
+        return cachedLiveBids;
+      }
+    }
+    return await startRealtimeRefreshTask(true);
+  }
+
+  // 2. 캐시가 유효하고 자격 정보도 모두 채워진 경우 즉시 반환 (0ms)
+  if (!isExpired && !hasMissingQuals && cachedLiveBids && cachedLiveBids.length > 0) {
     return cachedLiveBids;
   }
 
-  // 2. 강제 갱신이 아니고 이미 캐시가 있는 경우: 즉시 캐시 반환 후 백그라운드 비동기 갱신 + 자격 보강
-  if (!force && cachedLiveBids && cachedLiveBids.length > 0) {
-    if (!isFetchingRealtime) {
-      isFetchingRealtime = true;
-      (async () => {
-        try {
-          let merged = cachedLiveBids;
-          if (isExpired) {
-            const [freshBids, freshPreSpecs] = await Promise.all([
-              fetchKonepsBids({ keywords: DEFAULT_SEARCH_KEYWORDS }),
-              fetchKonepsPreSpecs({ keywords: DEFAULT_SEARCH_KEYWORDS })
-            ]);
-            if ((freshBids && freshBids.length > 0) || (freshPreSpecs && freshPreSpecs.length > 0)) {
-              merged = mergeLiveBidRecords(loadLiveBids(), freshBids || [], freshPreSpecs || []);
-            }
-          }
-          await enrichBidsWithQualifications(merged, { concurrency: 3, delayMs: 350 });
-          saveLiveBids(merged);
-          cachedLiveBids = merged;
-          lastLiveFetchTime = Date.now();
-          console.log(`✅ [백그라운드 비동기] 조달청 OpenAPI 본공고·사전규격·입찰자격 갱신 완료: 누적 ${merged.length}건`);
-        } catch (err) {
-          console.error('백그라운드 OpenAPI 갱신 오류:', err.message);
-        } finally {
-          isFetchingRealtime = false;
-        }
-      })();
-    }
+  // 3. 캐시가 있는 상태에서 만료/미보강 건이 있으면 즉시 화면을 띄우고 백그라운드 갱신 시작 (프론트가 syncStatus로 완료 자동 감지)
+  if (cachedLiveBids && cachedLiveBids.length > 0) {
+    startRealtimeRefreshTask(isExpired);
     return cachedLiveBids;
   }
 
-  // 3. force=true 인 경우 실시간 동기 호출 (본공고 + 사전규격 동시 수집) + 공식 입찰자격 일괄 보강
-  if (!isFetchingRealtime) {
-    isFetchingRealtime = true;
-    try {
-      console.log(`🌐 조달청 OpenAPI 실시간 본공고 + 사전규격 동시 호출 중 (키워드: ${DEFAULT_SEARCH_KEYWORDS.join(', ')})...`);
-      const [freshBids, freshPreSpecs] = await Promise.all([
-        fetchKonepsBids({ keywords: DEFAULT_SEARCH_KEYWORDS }),
-        fetchKonepsPreSpecs({ keywords: DEFAULT_SEARCH_KEYWORDS })
-      ]);
-      const merged = ((freshBids && freshBids.length > 0) || (freshPreSpecs && freshPreSpecs.length > 0))
-        ? mergeLiveBidRecords(loadLiveBids(), freshBids || [], freshPreSpecs || [])
-        : filterValidLiveBids(loadLiveBids());
-      await enrichBidsWithQualifications(merged, { concurrency: 3, delayMs: 350 });
-      saveLiveBids(merged);
-      cachedLiveBids = merged;
-      lastLiveFetchTime = Date.now();
-      console.log(`✅ 조달청 OpenAPI 실시간 수신 완료: 본공고 ${(freshBids || []).length}건, 사전규격 ${(freshPreSpecs || []).length}건 (누적 ${merged.length}건)`);
-      return merged;
-    } catch (err) {
-      console.error('실시간 OpenAPI 호출 실패, 보관된 데이터 폴백 사용:', err.message);
-    } finally {
-      isFetchingRealtime = false;
-    }
-  }
-
-  return cachedLiveBids || filterValidLiveBids(loadLiveBids());
+  // 4. 캐시가 아예 비어 있으면 동기 수신 후 반환
+  return await startRealtimeRefreshTask(true);
 }
 
 function getLocalIpv4List() {
@@ -417,22 +421,26 @@ const server = http.createServer(async (req, res) => {
   // API 라우팅
   if (pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     // 1. GET /api/info
     if (pathname === '/api/info' && method === 'GET') {
       const projects = loadProjects();
       const localIps = getLocalIpv4List();
-      const under500Count = projects.filter(p => (p.assignBdgtAmt || 0) < 500000000).length;
+      const under500Count = projects.filter(p => (p.assignBdgtAmt || 0) < 1000000000).length;
       res.writeHead(200);
       res.end(JSON.stringify({
         success: true,
         recordCount: projects.length,
         under500Count,
+        under1000Count: under500Count,
         port: PORT,
         localIps,
         primaryIp: localIps.length > 0 ? localIps[0].ip : 'localhost',
         dateRange: "2024-01-01 ~ 2026-11-24 (3개년 전체)",
-        keyword: "공간정보 (3개년 5억 미만 중점)",
+        keyword: "공간정보 (3개년 10억 미만 중점)",
         cloudUrl: "https://yesltdev.onrender.com/"
       }));
       return;
@@ -446,9 +454,9 @@ const server = http.createServer(async (req, res) => {
         const yr = Number(parsedUrl.query.year);
         projects = projects.filter(p => p.year === yr);
       }
-      // query param ?onlyUnder500=true 지원
+      // query param ?onlyUnder500=true (10억 미만 기준) 지원
       if (parsedUrl.query.onlyUnder500 === 'true') {
-        projects = projects.filter(p => (p.assignBdgtAmt || 0) < 500000000);
+        projects = projects.filter(p => (p.assignBdgtAmt || 0) < 1000000000);
       }
       const analytics = calculateAnalytics(projects);
       res.writeHead(200);
@@ -459,7 +467,16 @@ const server = http.createServer(async (req, res) => {
     // 2-1. GET /api/recurring (과거 3개년 계속사업 분석 데이터)
     if (pathname === '/api/recurring' && method === 'GET') {
       const recData = loadRecurringData();
-      let families = [...(recData.families || [])];
+      let families = (recData.families || []).map(f => {
+        const refBudget = Number(f.expected2027Budget || f.avgBudget || 0);
+        const isUnder1000M = refBudget < 1000000000;
+        const budgetTier = refBudget < 50000000 ? '5천만 미만'
+          : (refBudget < 100000000 ? '5천만~1억'
+          : (refBudget < 300000000 ? '1억~3억'
+          : (refBudget < 500000000 ? '3억~5억'
+          : (refBudget < 1000000000 ? '5억~10억' : '10억 이상'))));
+        return { ...f, isUnder500M: isUnder1000M, isUnder1000M, budgetTier };
+      });
       const query = parsedUrl.query;
 
       // 1. 유형 필터 (전체, locked, churn, high_growth, early_2027)
@@ -482,13 +499,14 @@ const server = http.createServer(async (req, res) => {
         families = families.filter(f => f.category === query.category);
       }
 
-      // 3. 예산 구간 필터 (5억 미만 필터 지원)
-      if (query.under500Only === 'true' || query.tier === '5억 미만') {
-        families = families.filter(f => f.isUnder500M);
-      } else if (query.tier === '5억 이상') {
-        families = families.filter(f => !f.isUnder500M);
+      // 3. 예산 구간 필터 (10억 미만 필터 지원)
+      if (query.under500Only === 'true' || query.tier === '10억 미만' || query.tier === '5억 미만') {
+        families = families.filter(f => f.isUnder1000M);
+      } else if (query.tier === '10억 이상') {
+        families = families.filter(f => !f.isUnder1000M);
       } else if (query.tier && query.tier !== '전체') {
-        families = families.filter(f => f.budgetTier === query.tier);
+        const normTier = query.tier.replace(/\s*~\s*/g, '~');
+        families = families.filter(f => (f.budgetTier || '').replace(/\s*~\s*/g, '~') === normTier);
       }
 
       // 4. 검색어 필터 (사업명, 지자체/기관, 수주업체, 과업키워드)
@@ -568,8 +586,17 @@ const server = http.createServer(async (req, res) => {
         const docDps = Array.isArray(b.docDirectProducts) ? b.docDirectProducts : [];
 
         const isRe = !isPreSpec && isReNotice(b);
+        const bidAmt = Number(b.assignBdgtAmt || b.presmptPrce || 0);
+        const computedBudgetTier = bidAmt < 50000000 ? '5천만 미만'
+          : (bidAmt < 100000000 ? '5천만~1억'
+          : (bidAmt < 300000000 ? '1억~3억'
+          : (bidAmt < 500000000 ? '3억~5억'
+          : (bidAmt < 1000000000 ? '5억~10억' : '10억 이상'))));
         const enrichedBid = {
           ...b,
+          isUnder500M: bidAmt < 1000000000,
+          isUnder1000M: bidAmt < 1000000000,
+          budgetTier: computedBudgetTier,
           cntrctCnclsMthdNm: b.cntrctCnclsMthdNm || b.noticeType || (isPreSpec ? '사전규격공개' : '제한경쟁'),
           stageType: isPreSpec ? '사전규격' : (isRe ? '재공고' : '본공고'),
           isReNotice: isRe,
@@ -599,14 +626,15 @@ const server = http.createServer(async (req, res) => {
         return enrichedBid;
       });
 
-      // 1. 5억 미만 필터 기본 적용
-      if (query.under500Only !== 'false' && query.tier !== '전체') {
-        bids = bids.filter(b => (b.assignBdgtAmt || b.presmptPrce || 0) < 500000000);
+      // 1. 10억 미만 필터 기본 적용
+      if (query.under500Only !== 'false' && query.tier !== '전체' && query.tier !== '10억 이상') {
+        bids = bids.filter(b => (b.assignBdgtAmt || b.presmptPrce || 0) < 1000000000);
       }
 
       // 2. 예산 구간 필터
-      if (query.tier && query.tier !== '전체' && query.tier !== '5억 미만') {
-        bids = bids.filter(b => b.budgetTier === query.tier);
+      if (query.tier && query.tier !== '전체' && query.tier !== '10억 미만' && query.tier !== '5억 미만') {
+        const normTier = query.tier.replace(/\s*~\s*/g, '~');
+        bids = bids.filter(b => (b.budgetTier || '').replace(/\s*~\s*/g, '~') === normTier);
       }
 
       // 3. 카테고리 필터
@@ -698,6 +726,10 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({
         success: true,
         total: bids.length,
+        syncStatus: {
+          isSyncing: Boolean(activeFetchPromise),
+          lastUpdatedAt: lastLiveFetchTime ? new Date(lastLiveFetchTime).toISOString() : null
+        },
         summary: {
           totalLiveCount: bids.length,
           activeLiveCount,
@@ -705,7 +737,8 @@ const server = http.createServer(async (req, res) => {
           totalLiveBudget: totalBudget,
           dday3Count,
           smallCount,
-          under500Count: rawBids.filter(b => (b.assignBdgtAmt || 0) < 500000000).length,
+          under500Count: rawBids.filter(b => (b.assignBdgtAmt || b.presmptPrce || 0) < 1000000000).length,
+          under1000Count: rawBids.filter(b => (b.assignBdgtAmt || b.presmptPrce || 0) < 1000000000).length,
           searchKeywords: DEFAULT_SEARCH_KEYWORDS,
           stageSummary,
           companyProfile: COMPANY_PROFILE,
@@ -872,9 +905,9 @@ const server = http.createServer(async (req, res) => {
       let projects = loadProjects();
       const query = parsedUrl.query;
 
-      // 5억 미만 필터 기본 지원
-      if (query.under500Only === 'true' || query.budgetRange === '5억 미만') {
-        projects = projects.filter(p => (p.assignBdgtAmt || 0) < 500000000);
+      // 10억 미만 필터 기본 지원
+      if (query.under500Only === 'true' || query.budgetRange === '10억 미만' || query.budgetRange === '5억 미만') {
+        projects = projects.filter(p => (p.assignBdgtAmt || 0) < 1000000000);
       }
 
       // 연도 필터 (2024, 2025, 2026, 전체)
@@ -915,12 +948,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       // 세분화된 예산 구간 필터
-      if (query.budgetRange && query.budgetRange !== '전체' && query.budgetRange !== '5억 미만') {
+      if (query.budgetRange && query.budgetRange !== '전체' && query.budgetRange !== '10억 미만' && query.budgetRange !== '5억 미만') {
         if (query.budgetRange === '5천만 미만') projects = projects.filter(p => p.assignBdgtAmt < 50000000);
         else if (query.budgetRange === '5천만 ~ 1억') projects = projects.filter(p => p.assignBdgtAmt >= 50000000 && p.assignBdgtAmt < 100000000);
         else if (query.budgetRange === '1억 ~ 3억') projects = projects.filter(p => p.assignBdgtAmt >= 100000000 && p.assignBdgtAmt < 300000000);
         else if (query.budgetRange === '3억 ~ 5억') projects = projects.filter(p => p.assignBdgtAmt >= 300000000 && p.assignBdgtAmt < 500000000);
-        else if (query.budgetRange === '5억 이상') projects = projects.filter(p => p.assignBdgtAmt >= 500000000);
+        else if (query.budgetRange === '5억 ~ 10억') projects = projects.filter(p => p.assignBdgtAmt >= 500000000 && p.assignBdgtAmt < 1000000000);
+        else if (query.budgetRange === '10억 이상') projects = projects.filter(p => p.assignBdgtAmt >= 1000000000);
       }
 
       // 정렬
@@ -1052,7 +1086,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200);
       res.end(JSON.stringify({
         success: true,
-        message: '조달청 나라장터 공식 3개년 실측 데이터(총 419건, 2026년 5억 미만 92건)로 복원되었습니다.',
+        message: '조달청 나라장터 공식 3개년 실측 데이터(총 419건, 2026년 10억 미만 100건)로 복원되었습니다.',
         totalRecords: refreshed.length
       }));
       return;
@@ -1105,7 +1139,11 @@ const server = http.createServer(async (req, res) => {
         res.end(`서버 오류: ${err.code}`);
       }
     } else {
-      res.writeHead(200, { 'Content-Type': contentType });
+      const staticHeaders = { 'Content-Type': contentType };
+      if (ext === '.html' || ext === '.js' || ext === '.css') {
+        staticHeaders['Cache-Control'] = 'no-cache, must-revalidate';
+      }
+      res.writeHead(200, staticHeaders);
       res.end(content);
     }
   });
@@ -1114,7 +1152,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   const localIps = getLocalIpv4List();
   console.log(`=======================================================`);
-  console.log(`🚀 [5억 미만 중점] 2026 공간정보 사업 분석 웹 서버 가동`);
+  console.log(`🚀 [10억 미만 중점] 2026 공간정보 사업 분석 웹 서버 가동`);
   console.log(`-------------------------------------------------------`);
   console.log(`💻 PC 브라우저 접속:     http://localhost:${PORT}`);
   console.log(`🌐 클라우드 배포 주소:   https://yesltdev.onrender.com/`);
@@ -1122,4 +1160,8 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(`📱 모바일 기기 접속:    http://${net.ip}:${PORT}  (${net.name})`);
   });
   console.log(`=======================================================`);
+  // 서버 기동 직후 백그라운드 예열 갱신 시작 (첫 접속 시 예전 캐시 대기시간 최소화)
+  setTimeout(() => {
+    getLiveBidsRealtime(false).catch(() => {});
+  }, 1500);
 });

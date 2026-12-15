@@ -1,7 +1,7 @@
 /**
- * 자사 보유 업등록 코드(10종) + 직접생산확인증명서(3종) + 본사 소재지(경기도 여주시) 기반
+ * 자사 보유 업등록 코드(11종) + 직접생산확인증명서(3종) + 본사 소재지(경기도 여주시) 기반
  * 조달청 입찰 지원 가능 여부 정밀 판정 엔진
- * 출처: 업등록 밎 코드_261125.xlsx & 직접생산확인증명서(제2026-0514-05420호) & 자사 본사(경기도 여주시)
+ * 출처: 업등록 밎 코드_261125.xlsx & 직접생산확인증명서(제2026-0514-05420호) & 초경량비행장치사용사업(6039) & 자사 본사(경기도 여주시)
  */
 
 const COMPANY_PROFILE = {
@@ -50,7 +50,9 @@ const COMPANY_LICENSES = [
   { category: 'SW사업자', code: '1468', name: '컴퓨터관련 서비스사업', shortName: '컴퓨터관련서비스' },
   { category: 'SW사업자', code: '1426', name: '패키지소프트웨어 개발·공급사업', shortName: '패키지SW개발' },
   { category: 'SW사업자', code: '1469', name: '디지털콘텐츠 개발서비스사업', shortName: '디지털콘텐츠개발' },
-  { category: 'SW사업자', code: '1470', name: '데이터베이스 제작 및 검색서비스사업', shortName: 'DB제작·검색' }
+  { category: 'SW사업자', code: '1470', name: '데이터베이스 제작 및 검색서비스사업', shortName: 'DB제작·검색' },
+  // 무인비행/드론 (1종)
+  { category: '무인비행/드론', code: '6039', name: '초경량비행장치사용사업', shortName: '초경량비행장치사용사업' }
 ];
 
 const COMPANY_DIRECT_PRODUCTS = [
@@ -153,7 +155,7 @@ function evaluateRegionForCompany(bid) {
 
 /**
  * 조달청 공식 입찰자격(업종제한 + 참가가능지역)과
- * 자사 보유 업종코드 10종 + 자사 본사(경기도) 정밀 대조
+ * 자사 보유 업종코드 11종 + 자사 본사(경기도 여주시) 정밀 대조
  */
 function evaluateCompanyEligibility(bid) {
   // 사전규격공개 단계: 본공고 전환 전이므로 상단 '지원가능' 탭에는 섞지 않고 '사전규격' 탭 전용(status: 'check_doc')으로 유지하되,

@@ -1,6 +1,6 @@
 /**
  * 나라장터 공간정보 사업 데이터 분석 및 통계 집계 엔진
- * [3개년(2024, 2025, 2026) 통합 & 5억 미만 중점 분석 세그먼트]
+ * [3개년(2024, 2025, 2026) 통합 & 10억 미만 중점 분석 세그먼트]
  */
 
 /**
@@ -44,7 +44,7 @@ function calculateSingleSet(projects, scopeYear = 'all') {
   let totalSuccRateSum = 0;
   let succRateCount = 0;
 
-  // 5억 미만 전용 집계 변수
+  // 10억 미만 전용 집계 변수
   let under500Count = 0;
   let under500Budget = 0;
   let under100Count = 0; // 1억 미만 소액
@@ -54,7 +54,8 @@ function calculateSingleSet(projects, scopeYear = 'all') {
     { label: "5천만 미만", min: 0, max: 50000000, count: 0, budget: 0, desc: "초소액 / 수의계약 중심" },
     { label: "5천만 ~ 1억", min: 50000000, max: 100000000, count: 0, budget: 0, desc: "소액 입찰 / 기초 유지보수" },
     { label: "1억 ~ 3억", min: 100000000, max: 300000000, count: 0, budget: 0, desc: "지자체 표준 GIS 기능보강" },
-    { label: "3억 ~ 5억", min: 300000000, max: 500000000, count: 0, budget: 0, desc: "핵심 중소기업 타깃 프로젝트" }
+    { label: "3억 ~ 5억", min: 300000000, max: 500000000, count: 0, budget: 0, desc: "핵심 중소기업 타깃 프로젝트" },
+    { label: "5억 ~ 10억", min: 500000000, max: 1000000000, count: 0, budget: 0, desc: "중대형 공간정보·GIS 프로젝트" }
   ];
 
   const monthMap = {};
@@ -91,21 +92,22 @@ function calculateSingleSet(projects, scopeYear = 'all') {
     { label: "5천만 ~ 1억", min: 50000000, max: 100000000, count: 0, budget: 0 },
     { label: "1억 ~ 3억", min: 100000000, max: 300000000, count: 0, budget: 0 },
     { label: "3억 ~ 5억", min: 300000000, max: 500000000, count: 0, budget: 0 },
-    { label: "5억 이상", min: 500000000, max: Infinity, count: 0, budget: 0 }
+    { label: "5억 ~ 10억", min: 500000000, max: 1000000000, count: 0, budget: 0 },
+    { label: "10억 이상", min: 1000000000, max: Infinity, count: 0, budget: 0 }
   ];
 
   projects.forEach(p => {
     const budget = Number(p.assignBdgtAmt) || 0;
     totalBudget += budget;
 
-    const isUnder500M = budget < 500000000;
+    const isUnder500M = budget < 1000000000;
     if (isUnder500M) {
       under500Count += 1;
       under500Budget += budget;
       if (budget < 100000000) under100Count += 1;
       if (budget < 50000000) under50Count += 1;
 
-      // 5억 미만 세부 구간 집계
+      // 10억 미만 세부 구간 집계
       for (const b of under500Buckets) {
         if (budget >= b.min && budget < b.max) {
           b.count += 1;
@@ -114,19 +116,19 @@ function calculateSingleSet(projects, scopeYear = 'all') {
         }
       }
 
-      // 5억 미만 카테고리
+      // 10억 미만 카테고리
       const c = p.category || "기타";
       if (!under500CatMap[c]) under500CatMap[c] = { category: c, count: 0, budget: 0 };
       under500CatMap[c].count += 1;
       under500CatMap[c].budget += budget;
 
-      // 5억 미만 발주기관
+      // 10억 미만 발주기관
       const ag = p.dminsttNm || p.ntceInsttNm || "미상";
       if (!under500AgencyMap[ag]) under500AgencyMap[ag] = { agency: ag, count: 0, budget: 0, orgType: p.orgType };
       under500AgencyMap[ag].count += 1;
       under500AgencyMap[ag].budget += budget;
 
-      // 5억 미만 계약방법
+      // 10억 미만 계약방법
       const mthd = p.cntrctCnclsMthdNm || "기타";
       if (!under500ContractMap[mthd]) under500ContractMap[mthd] = { method: mthd, count: 0, budget: 0 };
       under500ContractMap[mthd].count += 1;
@@ -287,12 +289,12 @@ function calculateSingleSet(projects, scopeYear = 'all') {
     .sort((a, b) => b.count - a.count)
     .slice(0, 15);
 
-  // 5억 미만 사업 기준 전체 수주 기업 목록 (5억 미만 수주 건수 및 5억 미만 수주 금액 기준 랭킹)
+  // 10억 미만 사업 기준 전체 수주 기업 목록 (10억 미만 수주 건수 및 10억 미만 수주 금액 기준 랭킹)
   const allUnder500Winners = Object.values(winnerMap)
     .filter(w => w.under500Count > 0)
     .sort((a, b) => b.under500Count - a.under500Count || b.under500TotalWon - a.under500TotalWon);
 
-  // 5억 미만 민간 기업 전수 목록 (공공기관, 연구원, 대학 산학협력단, 협회/학회 제외)
+  // 10억 미만 민간 기업 전수 목록 (공공기관, 연구원, 대학 산학협력단, 협회/학회 제외)
   const topUnder500PrivateWinners = allUnder500Winners.filter(w => !w.isPublic);
 
   // 기본 반환: 민간 기업 전체 목록 (전수 제공)
@@ -315,7 +317,7 @@ function calculateSingleSet(projects, scopeYear = 'all') {
       successRatio: Number(((successCount / totalCount) * 100).toFixed(1)),
       uniqueAgencies: Object.keys(agencyMap).length
     },
-    // 5억 미만 중점 분석 세그먼트
+    // 10억 미만 중점 분석 세그먼트
     under500M: {
       totalCount: under500Count,
       totalBudget: under500Budget,
