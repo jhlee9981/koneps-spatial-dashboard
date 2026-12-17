@@ -151,8 +151,8 @@ let activeFetchPromise = null;
 function filterValidLiveBids(bids) {
   return (bids || []).filter(b => {
     const title = b.bidNtceNm || '';
-    // 공간정보/도로대장/지하시설물/항공사진/위성영상/측량/드론/무인비행장치 포함 시 통과, GIS/BIM은 영문 단어 경계 검증
-    if (/공간정보|도로대장|지하시설물|항공사진|위성영상|측량|드론|무인비행장치/.test(title)) return true;
+    // 공간정보/도로대장/지하시설물/항공사진/위성영상/측량/드론/디지털트윈/국토이용/지형도면/기준점/위치탐사/지하공간/지하정보/부동산종합공부 포함 시 통과, GIS/BIM은 영문 단어 경계 검증
+    if (/공간정보|도로대장|지하시설물|항공사진|위성영상|측량|드론|무인비행장치|디지털\s*트윈|국토이용|지형도면|기준점|위치탐사|지하공간|지하정보|부동산종합공부/.test(title)) return true;
     if (isValidKeywordMatch(title, 'GIS') && /gis/i.test(title)) return true;
     if (isValidKeywordMatch(title, 'BIM') && /bim/i.test(title)) return true;
     return false;
@@ -440,7 +440,7 @@ const server = http.createServer(async (req, res) => {
         localIps,
         primaryIp: localIps.length > 0 ? localIps[0].ip : 'localhost',
         dateRange: "2024-01-01 ~ 2026-11-24 (3개년 전체)",
-        keyword: "공간정보 (3개년 10억 미만 중점)",
+        keyword: "공간정보 (전 구간 통합 분석)",
         cloudUrl: "https://yesltdev.onrender.com/"
       }));
       return;
@@ -579,7 +579,12 @@ const server = http.createServer(async (req, res) => {
         const crossMatch = findCrossMatch(b, projects, recFamilies);
         const derivedKws = Array.from(new Set([
           ...(Array.isArray(b.searchKeywords) ? b.searchKeywords : []),
-          ...DEFAULT_SEARCH_KEYWORDS.filter(kw => isValidKeywordMatch(b.bidNtceNm || '', kw) && (b.bidNtceNm || '').toLowerCase().includes(kw.toLowerCase()))
+          ...DEFAULT_SEARCH_KEYWORDS.filter(kw => {
+            const titleStr = b.bidNtceNm || '';
+            if (!isValidKeywordMatch(titleStr, kw)) return false;
+            if (kw === '디지털트윈') return /디지털\s*트윈/i.test(titleStr);
+            return titleStr.toLowerCase().includes(kw.toLowerCase());
+          })
         ]));
         const prtcptPsblRgns = Array.isArray(b.prtcptPsblRgns) ? b.prtcptPsblRgns : [];
         const licenseLimits = Array.isArray(b.licenseLimits) ? b.licenseLimits : [];
@@ -626,12 +631,12 @@ const server = http.createServer(async (req, res) => {
         return enrichedBid;
       });
 
-      // 1. 10억 미만 필터 기본 적용
-      if (query.under500Only !== 'false' && query.tier !== '전체' && query.tier !== '10억 이상') {
+      // 1. 예산 제한 없이 전체 조회 기본 (명시적 요청 시에만 구간 필터링)
+      if (query.under500Only === 'true' || query.tier === '10억 미만' || query.tier === '5억 미만') {
         bids = bids.filter(b => (b.assignBdgtAmt || b.presmptPrce || 0) < 1000000000);
       }
 
-      // 2. 예산 구간 필터
+      // 2. 선택적 예산 구간 필터
       if (query.tier && query.tier !== '전체' && query.tier !== '10억 미만' && query.tier !== '5억 미만') {
         const normTier = query.tier.replace(/\s*~\s*/g, '~');
         bids = bids.filter(b => (b.budgetTier || '').replace(/\s*~\s*/g, '~') === normTier);
@@ -1152,7 +1157,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   const localIps = getLocalIpv4List();
   console.log(`=======================================================`);
-  console.log(`🚀 [10억 미만 중점] 2026 공간정보 사업 분석 웹 서버 가동`);
+  console.log(`🚀 [전 구간 통합] 2026 공간정보 사업 분석 웹 서버 가동`);
   console.log(`-------------------------------------------------------`);
   console.log(`💻 PC 브라우저 접속:     http://localhost:${PORT}`);
   console.log(`🌐 클라우드 배포 주소:   https://yesltdev.onrender.com/`);

@@ -1,5 +1,5 @@
 /**
- * 2026 나라장터 공간정보 사업 [10억 미만 중점] 분석 스크립트
+ * 2026 나라장터 공간정보 사업 [전 구간 통합] 분석 스크립트
  */
 
 // 전역 상태
@@ -15,7 +15,7 @@ let currentTab = 'projects';
 let currentFilters = {
   q: '',
   category: '전체',
-  budgetRange: '10억 미만',
+  budgetRange: '전체',
   year: 'all',
   stage: '전체', // '전체', '본공고', '사전규격'
   contractMethod: '전체', // '전체', '제한경쟁', '수의계약', '일반/협상'
@@ -104,7 +104,10 @@ function normalizeBid(b) {
 
 let currentLiveQuickFilter = 'all';
 let currentLiveKeywordFilter = 'all';
-const LIVE_SEARCH_KEYWORDS = ['공간정보', '도로대장', 'GIS', '지하시설물', '항공사진', '위성영상', '측량', '드론', 'BIM'];
+const LIVE_SEARCH_KEYWORDS = [
+  '공간정보', '도로대장', 'GIS', '지하시설물', '항공사진', '위성영상', '측량', '드론', 'BIM',
+  '디지털트윈', '국토이용', '지형도면', '기준점', '위치탐사', '지하공간', '지하정보', '부동산종합공부'
+];
 let currentLiveRegionFilter = 'all'; // 'all' | 'nationwide' | 'restricted' | 'sido:<시도명>'
 let currentLiveEligibilityFilter = 'all'; // 'all' | 'eligible' | 'eligible_nationwide' | 'eligible_gyeonggi' | 'partial_joint' | 'check_doc' | 'ineligible'
 const COMPANY_LICENSE_CODE_SET_UI = new Set(['5021', '5027', '5028', '5029', '5031', '1169', '1468', '1426', '1469', '1470', '6039']);
@@ -243,7 +246,7 @@ function updateActiveFiltersSummary(totalCount) {
     }
   }
 
-  if (currentFilters.budgetRange && currentFilters.budgetRange !== '10억 미만') {
+  if (currentFilters.budgetRange && currentFilters.budgetRange !== '전체') {
     tags.push(`예산: ${currentFilters.budgetRange}`);
   }
   if (currentFilters.stage && currentFilters.stage !== '전체') {
@@ -289,7 +292,7 @@ function resetAllAdvancedFilters() {
   if (sInput) sInput.value = '';
   document.getElementById('btn-clear-search')?.classList.add('hidden');
 
-  currentFilters.budgetRange = '10억 미만';
+  currentFilters.budgetRange = '전체';
   currentFilters.category = '전체';
   currentFilters.year = 'all';
   currentFilters.stage = '전체';
@@ -297,7 +300,7 @@ function resetAllAdvancedFilters() {
   currentFilters.bookmarkOnly = false;
 
   document.getElementById('btn-filter-bookmark')?.classList.remove('bg-[#eef4ff]', 'text-[#1543a3]', 'border-[#1543a3]', 'font-bold');
-  filterBudgetRange('10억 미만');
+  filterBudgetRange('전체');
   filterStage('전체');
   filterContractMethod('전체');
   filterCategory('전체');
@@ -908,13 +911,12 @@ async function initApp() {
 
     const badge = document.getElementById('badge-total-count');
     if (badge && analyticsData?.under500M) {
-      badge.innerText = `10억미만 ${analyticsData.under500M.totalCount}건`;
+      badge.innerText = `전체 ${analyticsData.under500M.totalCount}건`;
     }
 
     const pastCountBadge = document.getElementById('badge-past-count');
     if (pastCountBadge) {
-      const pastU500 = allProjects.filter(p => (p.assignBdgtAmt || 0) < 1000000000).length;
-      pastCountBadge.innerText = pastU500;
+      pastCountBadge.innerText = allProjects.length;
     }
     const yearAllBadge = document.getElementById('badge-year-all-count');
     if (yearAllBadge) yearAllBadge.innerText = allProjects.length;
@@ -1016,8 +1018,8 @@ function setDashboardYear(year) {
   const titleEl = document.getElementById('chart-monthly-title');
   if (titleEl) {
     titleEl.innerText = year === 'all'
-      ? '10억 미만 발주 추이 (1월 ~ 12월 시즌별 3개년 집계)'
-      : `10억 미만 발주 추이 (${year}년 1월 ~ 12월)`;
+      ? '전체 발주 추이 (1월 ~ 12월 시즌별 3개년 집계)'
+      : `전체 발주 추이 (${year}년 1월 ~ 12월)`;
   }
   renderDashboard();
 }
@@ -1055,7 +1057,8 @@ function renderUnder500BucketsCards(buckets) {
     { border: 'border-teal-200', bg: 'bg-teal-50/50', badge: 'bg-teal-100 text-teal-800' },
     { border: 'border-blue-200', bg: 'bg-blue-50/50', badge: 'bg-blue-100 text-blue-800' },
     { border: 'border-amber-200', bg: 'bg-amber-50/50', badge: 'bg-amber-100 text-amber-800' },
-    { border: 'border-indigo-200', bg: 'bg-indigo-50/50', badge: 'bg-indigo-100 text-indigo-800' }
+    { border: 'border-indigo-200', bg: 'bg-indigo-50/50', badge: 'bg-indigo-100 text-indigo-800' },
+    { border: 'border-purple-200', bg: 'bg-purple-50/50', badge: 'bg-purple-100 text-purple-800' }
   ];
 
   container.innerHTML = buckets.map((b, idx) => {
@@ -1098,7 +1101,7 @@ function renderUnder500MonthlyChart(curData, curScope = 'all') {
       datasets: [
         {
           type: 'line',
-          label: '10억미만 예산(억원)',
+          label: '전체 예산(억원)',
           data: budgets,
           borderColor: '#10b981',
           backgroundColor: '#10b981',
@@ -1109,7 +1112,7 @@ function renderUnder500MonthlyChart(curData, curScope = 'all') {
         },
         {
           type: 'bar',
-          label: '10억미만 공고건수',
+          label: '전체 공고건수',
           data: counts,
           backgroundColor: '#f59e0b',
           borderRadius: 6,
@@ -1342,8 +1345,8 @@ function renderRestrictedProjects(curScope = 'all') {
   const container = document.getElementById('highlight-under500-grid');
   if (!container) return;
 
-  // 1. Base list: past restricted competition projects under 1B (10억 미만)
-  let list = allProjects.filter(p => (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')) && (p.assignBdgtAmt || 0) < 1000000000);
+  // 1. Base list: past restricted competition projects (all budgets)
+  let list = allProjects.filter(p => (p.cntrctCnclsMthdNm && p.cntrctCnclsMthdNm.includes('제한')));
 
   // 2. Year filter based on Dashboard scope
   if (curScope && curScope !== 'all') {
@@ -1371,7 +1374,7 @@ function renderRestrictedProjects(curScope = 'all') {
 
   const badgeCount = document.getElementById('badge-restricted-count');
   if (badgeCount) {
-    badgeCount.innerText = `총 ${cntAll}건 매칭 (${curScope === 'all' ? '3개년 종합 10억 미만' : curScope + '년 10억 미만'})`;
+    badgeCount.innerText = `총 ${cntAll}건 매칭 (${curScope === 'all' ? '3개년 종합 전체' : curScope + '년 전체'})`;
   }
 
   // 4. Apply selected license filter
@@ -1487,10 +1490,10 @@ function setAnalyticsYear(year) {
   }
   const badge = document.getElementById('analytics-scope-badge');
   if (badge) {
-    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 380건 / 626.2억원)';
-    else if (year === '2026') badge.innerText = '2026년 실측 (100건 / 179.9억원)';
-    else if (year === '2025') badge.innerText = '2025년 실측 (145건 / 234.3억원)';
-    else if (year === '2024') badge.innerText = '2024년 실측 (135건 / 212.0억원)';
+    if (year === 'all') badge.innerText = '3개년 종합 (2024~2026년 419건 / 1,978.2억원)';
+    else if (year === '2026') badge.innerText = '2026년 실측 (109건 / 473.2억원)';
+    else if (year === '2025') badge.innerText = '2025년 실측 (156건 / 760.1억원)';
+    else if (year === '2024') badge.innerText = '2024년 실측 (154건 / 744.9억원)';
   }
   renderAnalyticsDeepDive();
 }
@@ -1518,7 +1521,7 @@ function renderAnalyticsYearlyTrendChart() {
       datasets: [
         {
           type: 'line',
-          label: '10억 미만 합산 예산 (억원)',
+          label: '전체 합산 예산 (억원)',
           data: budgets,
           borderColor: '#10b981',
           backgroundColor: '#10b981',
@@ -1530,7 +1533,7 @@ function renderAnalyticsYearlyTrendChart() {
         },
         {
           type: 'bar',
-          label: '10억 미만 공고 건수 (건)',
+          label: '전체 공고 건수 (건)',
           data: counts,
           backgroundColor: '#1543a3',
           borderRadius: 6,
@@ -1610,7 +1613,7 @@ function renderAnalyticsDeepDive() {
             type: 'bar',
             label: '공고 건수 (건)',
             data: counts,
-            backgroundColor: ['#6ee7b7', '#2dd4bf', '#60a5fa', '#f59e0b', '#6366f1'],
+            backgroundColor: ['#6ee7b7', '#2dd4bf', '#60a5fa', '#f59e0b', '#6366f1', '#a855f7'],
             borderRadius: 8,
             yAxisID: 'y',
             maxBarThickness: 45
@@ -1854,8 +1857,8 @@ function searchWinnerInProjects(corpName) {
   // 2. 과거 수주/개찰 실적 데이터가 포함되도록 projectViewSource를 'all'로 전환
   setProjectViewSource('all');
 
-  // 3. 10억 미만 사업 수주 목록에서 연계되었으므로 10억 미만 구간 필터 및 칩 활성화
-  filterBudgetRange('10억 미만');
+  // 3. 전체 예산 구간으로 조회
+  filterBudgetRange('전체');
 
   // 4. 연도 필터는 3개년 전체 조회를 위해 'all'로 설정 및 칩 활성화
   filterProjectYear('all');
@@ -1897,7 +1900,7 @@ function downloadWinnersCsv() {
   }
 
   const csvRows = [];
-  csvRows.push(['순위', '기업명', '구분', '10억미만 수주건수', '10억미만 총수주금액(원)', '전체 수주건수', '전체 총수주금액(원)'].join(','));
+  csvRows.push(['순위', '기업명', '구분', '수주건수', '총수주금액(원)', '전체 수주건수', '전체 총수주금액(원)'].join(','));
 
   list.forEach((w, idx) => {
     const underCount = w.under500Count !== undefined ? w.under500Count : w.count;
@@ -1919,7 +1922,7 @@ function downloadWinnersCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `10억미만_사업_주요수주기업_실적목록_${winnerTableState.excludePublic ? '민간기업' : '전체'}.csv`;
+  a.download = `전체_사업_주요수주기업_실적목록_${winnerTableState.excludePublic ? '민간기업' : '전체'}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1931,7 +1934,7 @@ function downloadWinnersCsv() {
 // ==========================================
 const winnerExpandedRows = {};
 
-function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'under500') {
+function toggleWinnerProjectsInline(idx, corpName, underCount, filterMode = 'all') {
   const expandRow = document.getElementById(`winner-expand-row-${idx}`);
   const contentEl = document.getElementById(`winner-expand-content-${idx}`);
   const btnEl = document.getElementById(`btn-expand-winner-${idx}`);
@@ -2199,7 +2202,7 @@ function renderAnalyticsWinnersTable() {
           ${hasOtherTiers ? `
             <span class="text-xs text-[#4e5968] font-medium whitespace-nowrap">${w.count}건 / ${formatMoney(w.totalWon)}</span>
           ` : `
-            <span class="text-xs text-[#8b95a1] whitespace-nowrap">10억미만 전담</span>
+            <span class="text-xs text-[#8b95a1] whitespace-nowrap">전 구간 동일</span>
           `}
         </td>
         <td class="py-2.5 px-3 text-center whitespace-nowrap">
@@ -2295,7 +2298,9 @@ function getFilteredProjects() {
       const kwLower = currentLiveKeywordFilter.toLowerCase();
       list = list.filter(b => {
         if (Array.isArray(b.searchKeywords) && b.searchKeywords.some(k => k.toLowerCase() === kwLower)) return true;
-        return (b.bidNtceNm || '').toLowerCase().includes(kwLower);
+        const t = b.bidNtceNm || '';
+        if (currentLiveKeywordFilter === '디지털트윈') return /디지털\s*트윈/i.test(t);
+        return t.toLowerCase().includes(kwLower);
       });
     }
     if (currentLiveEligibilityFilter && currentLiveEligibilityFilter !== 'all') {
@@ -2697,16 +2702,18 @@ function filterBudgetRange(bRange) {
 }
 
 function toggleUnder500MOnly() {
-  if (currentFilters.budgetRange === '10억 미만') {
-    filterBudgetRange('전체');
-    const txtEl = document.getElementById('banner-toggle-text');
-    if (txtEl) txtEl.innerText = '10억 미만 모드 켜기';
-    if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('all');
-  } else {
+  const btn = document.getElementById('btn-toggle-under500-banner');
+  const txtEl = document.getElementById('banner-toggle-text');
+  if (currentFilters.budgetRange === '전체') {
     filterBudgetRange('10억 미만');
-    const txtEl = document.getElementById('banner-toggle-text');
-    if (txtEl) txtEl.innerText = '10억 미만 전용 필터 적용 중';
+    if (txtEl) txtEl.innerText = '10억 미만 필터 적용 중 (해제)';
+    if (btn) btn.className = 'px-3 py-1 bg-[#1543a3] hover:bg-[#0f3282] text-white font-semibold rounded text-xs transition-colors shrink-0 whitespace-nowrap';
     if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('under500');
+  } else {
+    filterBudgetRange('전체');
+    if (txtEl) txtEl.innerText = '전체 예산 조회 중';
+    if (btn) btn.className = 'px-3 py-1 bg-white hover:bg-[#eef4ff] text-[#1543a3] border border-[#1543a3] font-semibold rounded text-xs transition-colors shrink-0 whitespace-nowrap';
+    if (typeof setRecurringBudgetMode === 'function') setRecurringBudgetMode('all');
   }
 }
 
@@ -2827,7 +2834,7 @@ function resetAllFilters() {
   }
   clearSearch();
   filterCategory('전체');
-  filterBudgetRange('10억 미만');
+  filterBudgetRange('전체');
   if (currentFilters.bookmarkOnly) toggleBookmarkOnly();
   applyFilters();
 }
@@ -3073,9 +3080,9 @@ function exportToExcel() {
 
   const worksheet = XLSX.utils.json_to_sheet(exportData);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, '10억미만_공간정보사업_2026');
+  XLSX.utils.book_append_sheet(workbook, worksheet, '공간정보사업_전체_2026');
 
-  const filename = `나라장터_10억미만_공간정보사업_${new Date().toISOString().substring(0, 10)}.xlsx`;
+  const filename = `나라장터_공간정보사업_전체_${new Date().toISOString().substring(0, 10)}.xlsx`;
   XLSX.writeFile(workbook, filename);
 }
 
@@ -3123,7 +3130,7 @@ function processUploadedFile(file) {
           isSuccessBidded: false,
           succBidAmt: null,
           succBidCorp: null,
-          keyThemes: ['공간정보', '10억미만'],
+          keyThemes: ['공간정보'],
           summary: `${title} 엑셀 수기 업로드`
         };
       });
@@ -3146,7 +3153,7 @@ function processUploadedFile(file) {
 }
 
 async function resetDefaultDataset() {
-  if (!confirm('조달청 나라장터 공식 3개년(2024~2026년) 실측 투찰·계약 데이터셋(총 419건, 2026년 10억 미만 100건)으로 복원하시겠습니까?')) return;
+  if (!confirm('조달청 나라장터 공식 3개년(2024~2026년) 실측 투찰·계약 데이터셋(총 419건, 전 구간)으로 복원하시겠습니까?')) return;
   try {
     const res = await fetch('/api/projects/reset', { method: 'POST' });
     const data = await res.json();
@@ -3240,7 +3247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 과거 3개년(2024~2026) 계속사업 심층분석 & 2027 수주 공략 기능 모듈
 // ============================================================================
 
-let currentRecurringBudgetMode = 'under500'; // 'under500' (10억 미만 41건) or 'all' (48건)
+let currentRecurringBudgetMode = 'all'; // 'all' (전체 48건) or 'under500' (10억 미만 41건)
 
 async function fetchRecurringDataIfNeeded() {
   if (!recurringData) {
@@ -3561,9 +3568,9 @@ function applyRecurringFilters() {
 
   let families = [...recurringData.data];
 
-  // 0. 예산 구간 / 10억 미만 필터
+  // 0. 예산 구간 필터 (기본: 전체)
   const tierEl = document.getElementById('rec-select-tier');
-  const tierVal = tierEl ? tierEl.value : '10억 미만';
+  const tierVal = tierEl ? tierEl.value : '전체';
 
   if (tierVal === '10억 미만' || tierVal === '5억 미만') {
     families = families.filter(f => f.isUnder1000M ?? f.isUnder500M);
@@ -4030,7 +4037,7 @@ function isBidClosed(b) {
 function updateLiveModeBadgesAndStrip() {
   const activePool = liveBidsData.filter(b => !isBidClosed(b));
   const closedPool = liveBidsData.filter(b => isBidClosed(b));
-  const pastUnder500Count = allProjects.filter(p => (p.assignBdgtAmt || 0) < 1000000000).length;
+  const pastUnder500Count = allProjects.length;
 
   const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
   // 상단 4단 모드 전환 배지 (접수중 / 마감 / 계약완료 / 전체 통합)
@@ -4065,7 +4072,7 @@ function updateLiveModeBadgesAndStrip() {
   };
 
   // 요약 스트립 업데이트 (접수중 vs 마감 문구 동적 전환)
-  setTxt('strip-live-title', isClosedMode ? '접수 마감 10억 미만 (누적)' : '현재 접수중 10억 미만');
+  setTxt('strip-live-title', isClosedMode ? '접수 마감 전체 공고 (누적)' : '현재 접수중 전체 공고');
   setTxt('strip-live-count', pool.length);
   setTxt('strip-live-budget', (totalBudget / 100000000).toFixed(1));
   setTxt('strip-live-avg-label', `평균 ${avgBudget}억 / 공고`);
@@ -4093,10 +4100,12 @@ function updateLiveModeBadgesAndStrip() {
     const el = document.getElementById(`badge-live-kw-${kw}`);
     if (el) {
       const kwLower = kw.toLowerCase();
-      el.innerText = pool.filter(b =>
-        (Array.isArray(b.searchKeywords) && b.searchKeywords.some(k => k.toLowerCase() === kwLower)) ||
-        (b.bidNtceNm || '').toLowerCase().includes(kwLower)
-      ).length;
+      el.innerText = pool.filter(b => {
+        if (Array.isArray(b.searchKeywords) && b.searchKeywords.some(k => k.toLowerCase() === kwLower)) return true;
+        const t = b.bidNtceNm || '';
+        if (kw === '디지털트윈') return /디지털\s*트윈/i.test(t);
+        return t.toLowerCase().includes(kwLower);
+      }).length;
     }
   });
 
@@ -4412,7 +4421,7 @@ async function executeOpenApiRefresh() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         serviceKey: serviceKey || undefined,
-        keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보,도로대장,GIS,지하시설물,항공사진,위성영상,측량,드론,BIM',
+        keyword: document.getElementById('input-openapi-keyword')?.value || '공간정보,도로대장,GIS,지하시설물,항공사진,위성영상,측량,드론,BIM,디지털트윈,국토이용,지형도면,기준점,위치탐사,지하공간,지하정보,부동산종합공부',
         maxPages: parseInt(document.getElementById('select-openapi-pages')?.value || '3', 10)
       })
     });

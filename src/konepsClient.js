@@ -13,7 +13,10 @@
 const DEFAULT_SERVICE_KEY = process.env.KONEPS_API_KEY || "";
 const BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
 const PRESPEC_BASE_ENDPOINT = "https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService";
-const DEFAULT_SEARCH_KEYWORDS = ["공간정보", "도로대장", "GIS", "지하시설물", "항공사진", "위성영상", "측량", "드론", "BIM"];
+const DEFAULT_SEARCH_KEYWORDS = [
+  "공간정보", "도로대장", "GIS", "지하시설물", "항공사진", "위성영상", "측량", "드론", "BIM",
+  "디지털트윈", "국토이용", "지형도면", "기준점", "위치탐사", "지하공간", "지하정보", "부동산종합공부"
+];
 const { parseBidNoticeQualifications, parsePreSpecDocumentQualifications } = require('./noticeParser');
 
 function isCancelledNotice(item) {
@@ -43,8 +46,8 @@ function isReNotice(item) {
 
 function inferCategory(title) {
   const t = title || "";
-  if (/디지털트윈|3차원|3D|실감모형|LOD|가상공간/.test(t)) return "디지털트윈/융합";
-  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지하매설물|지하시설물|도로대장|항공사진|정사영상|위성영상|원격탐사/.test(t)) return "DB/데이터구축";
+  if (/디지털\s*트윈|3차원|3D|실감모형|LOD|가상공간/.test(t)) return "디지털트윈/융합";
+  if (/DB|데이터|측량|전산화|갱신|구축|수치지도|지적|지형도면|위치탐사|기준점|지하매설물|지하시설물|지하공간|도로대장|항공사진|정사영상|위성영상|원격탐사/.test(t)) return "DB/데이터구축";
   if (/유지보수|유지관리|운영|위탁운영|모니터링|헬프데스크/.test(t)) return "유지보수/운영";
   if (/연구|기획|전략|ISP|실태조사|방안|평가|타당성/.test(t)) return "기획/연구/ISP";
   return "시스템/SW구축";
@@ -64,14 +67,16 @@ function inferKeyThemes(title) {
     "공간정보": /공간정보/,
     "도로대장": /도로대장|도로관리|도로시설물/,
     "GIS": /gis|지리정보/i,
-    "디지털트윈": /디지털트윈|가상도시/,
+    "디지털트윈": /디지털\s*트윈|가상도시/,
     "3D/3차원": /3차원|3D|LOD/,
-    "지하시설물": /지하공간|지하시설물|지하매설물|상하수도|가스배관/,
+    "지하시설물": /지하공간|지하시설물|지하매설물|지하정보|위치탐사|상하수도|가스배관/,
     "항공사진": /항공사진|정사영상|공간영상|도화/,
     "위성영상": /위성영상|원격탐사|위성|센서/,
-    "측량": /측량|노선측량|지형측량|지적측량|현황측량/,
+    "측량": /측량|노선측량|지형측량|지적측량|현황측량|지형도면|기준점/,
     "드론/무인비행": /드론|무인비행장치|UAV/i,
     "BIM": /(?:^|[^A-Za-z])bim(?:[^A-Za-z]|$)/i,
+    "국토이용/KLIP": /국토이용|KLIP/i,
+    "부동산종합공부": /부동산종합공부/,
     "지적재조사": /지적|연속지적/,
     "수치지도": /수치지도|국가기본도/,
     "클라우드": /클라우드|네이티브/,
@@ -136,6 +141,13 @@ function generateDateRanges(beginDateStr, endDateStr) {
   return ranges;
 }
 
+function getApiQueryKeyword(kw) {
+  if (!kw) return "";
+  // '디지털트윈'은 조달청 공고명 띄어쓰기('디지털 트윈') 변형을 모두 포착하기 위해 '트윈'으로 조회 후 isValidKeywordMatch로 정밀 필터링
+  if (kw.replace(/\s+/g, '') === "디지털트윈") return "트윈";
+  return kw;
+}
+
 function isValidKeywordMatch(title, kw) {
   if (!title || !kw) return true;
   if (kw.toUpperCase() === "GIS") {
@@ -145,6 +157,10 @@ function isValidKeywordMatch(title, kw) {
   if (kw.toUpperCase() === "BIM") {
     // 영문 단어 일부 오매칭 제외 (BIM 단독, 한글·기호 인접만 허용)
     return /(^|[^A-Za-z])BIM([^A-Za-z]|$)/i.test(title);
+  }
+  if (kw.replace(/\s+/g, '') === "디지털트윈") {
+    // '디지털트윈' 및 '디지털 트윈' 모두 허용하되 일반 비관련 '트윈' 품목 제외
+    return /디지털\s*트윈/i.test(title);
   }
   return true;
 }
@@ -205,7 +221,7 @@ async function fetchKonepsBids({
             inqryDiv: "1",
             inqryBgnDt: chunk.bgn,
             inqryEndDt: chunk.end,
-            bidNtceNm: kw,
+            bidNtceNm: getApiQueryKeyword(kw),
             type: "json"
           });
 
@@ -753,7 +769,7 @@ async function fetchKonepsPreSpecs({
             inqryDiv: "1",
             inqryBgnDt: chunk.bgn,
             inqryEndDt: chunk.end,
-            prdctClsfcNoNm: kw,
+            prdctClsfcNoNm: getApiQueryKeyword(kw),
             type: "json"
           });
           const targetUrl = `${baseUrl}?${params.toString()}`;

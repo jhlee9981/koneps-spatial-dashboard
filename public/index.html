@@ -63,8 +63,8 @@
             <h1 class="text-base sm:text-lg font-extrabold text-[#071952] tracking-tight whitespace-nowrap">조달발주사업 검토
             </h1>
             <span
-              class="px-2 py-0.5 text-[11px] font-bold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] rounded whitespace-nowrap shrink-0">10억
-              미만 중점</span>
+              class="px-2 py-0.5 text-[11px] font-bold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] rounded whitespace-nowrap shrink-0">전
+              구간 통합</span>
           </div>
           <p class="text-[11px] text-[#6c757d] hidden sm:block">조달청 나라장터 2024~2026년 3개년 계약 실적 및 입찰 자료</p>
         </div>
@@ -80,7 +80,7 @@
         </button>
         <button onclick="switchTab('dashboard')" id="desktop-tab-dashboard"
           class="nav-tab px-3.5 py-2 text-sm font-medium transition-colors">
-          <span>10억미만 대시보드</span>
+          <span>통합 대시보드</span>
         </button>
         <button onclick="switchTab('analytics')" id="desktop-tab-analytics"
           class="nav-tab px-3.5 py-2 text-sm font-medium transition-colors">
@@ -107,18 +107,18 @@
     </div>
   </header>
 
-  <!-- 10억 미만 안내 배너 (공공데이터포털 공지 스타일: 부드러운 블루 톤 & 단정한 테두리) -->
+  <!-- 전체 예산 통합 안내 배너 -->
   <div class="bg-[#f0f4fc] border-b border-[#d2def5] py-2 px-4 sm:px-8">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
       <div class="flex items-center space-x-2 text-[#071952] flex-wrap gap-1">
         <span class="px-1.5 py-0.5 bg-[#1543a3] text-white font-bold rounded text-[10px] shrink-0">안내</span>
-        <span class="font-bold shrink-0">10억 미만 사업 중점 모드 적용 중:</span>
-        <span class="text-[#333d4b] break-keep">중소기업 참여 적합 사업, 소액수의 대상, 기초 지자체 실무 프로젝트를 우선 분석합니다.</span>
+        <span class="font-bold shrink-0">전체 예산 구간 통합 조회 모드:</span>
+        <span class="text-[#333d4b] break-keep">예산 제한 없이 소액·중형·대형(10억 이상) 조달 발주사업을 모두 검색·분석합니다.</span>
       </div>
       <div class="flex items-center space-x-2 shrink-0">
         <button onclick="toggleUnder500MOnly()" id="btn-toggle-under500-banner"
-          class="px-3 py-1 bg-[#1543a3] hover:bg-[#0f3282] text-white font-semibold rounded text-xs transition-colors shrink-0 whitespace-nowrap">
-          <span id="banner-toggle-text">10억 미만 전용 필터 적용 중</span>
+          class="px-3 py-1 bg-white hover:bg-[#eef4ff] text-[#1543a3] border border-[#1543a3] font-semibold rounded text-xs transition-colors shrink-0 whitespace-nowrap">
+          <span id="banner-toggle-text">전체 예산 조회 중</span>
         </button>
       </div>
     </div>
@@ -134,7 +134,7 @@
         class="gov-card p-3 sm:p-3.5 bg-white border border-[#dcdfe3] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5">
           <span class="text-xs font-bold text-[#071952] shrink-0">데이터 조회 모드:</span>
-          <span class="text-xs text-[#6c757d] break-keep">조달청 OpenAPI 실시간 연계 (공간정보 · 도로대장 · GIS · 지하시설물 · 항공사진 · 위성영상 · 측량 · 드론 · BIM)</span>
+          <span class="text-xs text-[#6c757d] break-keep">조달청 OpenAPI 실시간 연계 (공간정보 · GIS · 측량 · 디지털트윈 · 국토이용 · 지형도면 · 기준점 · 위치탐사 · 부동산종합공부 외 17종)</span>
         </div>
 
         <!-- 4단 전환 세그먼트 버튼 (접수중 / 마감 / 계약완료 / 전체 통합) -->
@@ -149,11 +149,11 @@
           </button>
           <button id="btn-project-mode-past" onclick="setProjectViewSource('past')"
             class="py-2 px-1 sm:px-3 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all text-center whitespace-nowrap">
-            계약완료 (<span id="badge-past-count">380</span>)
+            계약완료 (<span id="badge-past-count">419</span>)
           </button>
           <button id="btn-project-mode-all" onclick="setProjectViewSource('all')"
             class="py-2 px-1 sm:px-3 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all text-center whitespace-nowrap">
-            전체 통합 (<span id="badge-all-combined-count">380</span>)
+            전체 통합 (<span id="badge-all-combined-count">419</span>)
           </button>
         </div>
       </div>
@@ -161,12 +161,12 @@
       <!-- 실시간 공고 요약 대시보드 스트립 -->
       <div id="live-bids-summary-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 bg-white p-3.5 sm:p-4 gov-card">
         <div class="p-3 bg-[#f8f9fa] rounded border border-[#dee2e6]">
-          <span id="strip-live-title" class="text-[11px] font-semibold text-[#495057] block mb-0.5">현재 접수중 10억 미만</span>
+          <span id="strip-live-title" class="text-[11px] font-semibold text-[#495057] block mb-0.5">현재 접수중 전체 공고</span>
           <div class="flex items-baseline space-x-1">
             <span id="strip-live-count" class="text-xl sm:text-2xl font-black text-[#1543a3]">12</span>
             <span class="text-xs text-[#1543a3] font-bold">건</span>
           </div>
-          <span class="text-[10px] text-[#6c757d]">공간정보 · 도로대장 · GIS · 지하시설물 · 항공사진 · 위성영상 · 측량 · 드론 · BIM</span>
+          <span class="text-[10px] text-[#6c757d]">공간정보 · GIS · 측량 · 디지털트윈 · 국토이용 · 지형도면 · 기준점 · 위치탐사 외 17종</span>
         </div>
         <div class="p-3 bg-[#f8f9fa] rounded border border-[#dee2e6]">
           <span class="text-[11px] font-semibold text-[#495057] block mb-0.5">합산 배정예산</span>
@@ -365,6 +365,30 @@
             <button onclick="setLiveKeywordFilter('BIM')"
               class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
               data-live-kw="BIM">BIM (<span id="badge-live-kw-BIM">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('디지털트윈')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="디지털트윈">디지털트윈 (<span id="badge-live-kw-디지털트윈">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('국토이용')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="국토이용">국토이용 (<span id="badge-live-kw-국토이용">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('지형도면')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="지형도면">지형도면 (<span id="badge-live-kw-지형도면">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('기준점')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="기준점">기준점 (<span id="badge-live-kw-기준점">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('위치탐사')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="위치탐사">위치탐사 (<span id="badge-live-kw-위치탐사">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('지하공간')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="지하공간">지하공간 (<span id="badge-live-kw-지하공간">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('지하정보')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="지하정보">지하정보 (<span id="badge-live-kw-지하정보">0</span>)</button>
+            <button onclick="setLiveKeywordFilter('부동산종합공부')"
+              class="live-kw-chip shrink-0 px-2.5 py-1 rounded text-xs border border-[#dee2e6] bg-white text-[#495057]"
+              data-live-kw="부동산종합공부">부동산종합공부 (<span id="badge-live-kw-부동산종합공부">0</span>)</button>
           </div>
 
           <!-- 실시간 지역제한 필터 칩 -->
@@ -418,11 +442,11 @@
 
           <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             <span class="text-[#071952] font-bold shrink-0 px-1 py-0.5">예산구간:</span>
-            <button onclick="filterBudgetRange('10억 미만')"
+            <button onclick="filterBudgetRange('전체')"
               class="filter-budget-chip active shrink-0 px-2.5 py-1 rounded text-xs font-semibold"
-              data-budget="10억 미만">10억 미만 전체</button>
+              data-budget="전체">전체</button>
             <button onclick="filterBudgetRange('5천만 미만')"
-              class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="5천만 미만">5천만 미만 (초소액)</button>
+              class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="5천만 미만">5천만 미만</button>
             <button onclick="filterBudgetRange('5천만 ~ 1억')"
               class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="5천만 ~ 1억">5천만 ~ 1억</button>
             <button onclick="filterBudgetRange('1억 ~ 3억')"
@@ -430,10 +454,9 @@
             <button onclick="filterBudgetRange('3억 ~ 5억')"
               class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="3억 ~ 5억">3억 ~ 5억</button>
             <button onclick="filterBudgetRange('5억 ~ 10억')"
-              class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="5억 ~ 10억">5억 ~ 10억
-              (중대형)</button>
-            <button onclick="filterBudgetRange('전체')" class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs"
-              data-budget="전체">전체 (10억 이상 포함)</button>
+              class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="5억 ~ 10억">5억 ~ 10억</button>
+            <button onclick="filterBudgetRange('10억 이상')"
+              class="filter-budget-chip shrink-0 px-2.5 py-1 rounded text-xs" data-budget="10억 이상">10억 이상</button>
           </div>
 
           <!-- 공고단계 (본공고 vs 사전규격) & 계약방식 빠른 필터 -->
@@ -566,7 +589,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: 대시보드 (DASHBOARD - 10억 미만 중점) -->
+    <!-- TAB 2: 대시보드 (DASHBOARD - 전 구간 통합) -->
     <section id="tab-dashboard" class="tab-content space-y-5 hidden">
       <!-- 3개년 연도 범위 선택 바 -->
       <div class="gov-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -599,17 +622,17 @@
       <!-- 핵심 KPI 카드 그리드 (단정한 공공 포털 규격: 아이콘 제거, 명확한 수치) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div class="gov-card p-4 sm:p-5 relative border-t-2 border-t-[#1543a3]">
-          <div class="text-xs sm:text-sm font-semibold text-[#4e5968] mb-2">10억 미만 사업</div>
+          <div class="text-xs sm:text-sm font-semibold text-[#4e5968] mb-2">전체 발주 사업</div>
           <div class="flex items-baseline space-x-1">
             <span id="kpi-under500-count"
               class="text-2xl sm:text-3xl font-extrabold text-[#1543a3] tracking-tight">--</span>
             <span class="text-xs sm:text-sm text-[#4e5968] font-semibold">건</span>
           </div>
-          <p id="kpi-under500-ratio" class="text-[11px] sm:text-xs text-[#6c757d] mt-2 font-medium">전체 대비 --% 점유</p>
+          <p id="kpi-under500-ratio" class="text-[11px] sm:text-xs text-[#6c757d] mt-2 font-medium">전 구간 통합 집계</p>
         </div>
 
         <div class="gov-card p-4 sm:p-5 relative border-t-2 border-t-[#00835f]">
-          <div class="text-xs sm:text-sm font-semibold text-[#4e5968] mb-2">10억 미만 총 배정예산</div>
+          <div class="text-xs sm:text-sm font-semibold text-[#4e5968] mb-2">전체 총 배정예산</div>
           <div class="flex items-baseline space-x-1">
             <span id="kpi-under500-budget"
               class="text-2xl sm:text-3xl font-extrabold text-[#191f28] tracking-tight">--</span>
@@ -625,7 +648,7 @@
               class="text-2xl sm:text-3xl font-extrabold text-[#1d58cc] tracking-tight">--</span>
             <span class="text-xs sm:text-sm text-[#1d58cc] font-bold">억 원</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-[#8b95a1] mt-2">10억 미만 건당 평균액</p>
+          <p class="text-[11px] sm:text-xs text-[#8b95a1] mt-2">전체 사업 건당 평균액</p>
         </div>
 
         <div class="gov-card p-4 sm:p-5 relative border-t-2 border-t-[#495057]">
@@ -639,30 +662,30 @@
         </div>
       </div>
 
-      <!-- 10억 미만 5대 금액 구간별 세부 분석 카드 -->
+      <!-- 전체 6대 금액 구간별 세부 분석 카드 -->
       <div class="gov-card p-4 sm:p-5">
         <div
           class="mb-4 pb-2 border-b border-[#e5e8eb] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <div>
-            <h2 class="gov-section-title">10억 미만 구간별 사업 분포</h2>
-            <p class="text-xs text-[#6c757d] mt-0.5">소액 수의계약, 중소기업대상 및 중대형 프로젝트까지 5대 세부 구간 비교</p>
+            <h2 class="gov-section-title">예산 구간별 전체 사업 분포</h2>
+            <p class="text-xs text-[#6c757d] mt-0.5">초소액 수의계약부터 10억 이상 대형 프로젝트까지 6대 세부 구간 비교</p>
           </div>
           <span
             class="text-xs font-semibold px-2 py-0.5 bg-[#f1f3f5] text-[#495057] rounded border border-[#dee2e6] whitespace-nowrap shrink-0 self-start sm:self-auto">구간별
             비교</span>
         </div>
-        <div id="under500-buckets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div id="under500-buckets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           <!-- 동적 주입 -->
         </div>
       </div>
 
-      <!-- 차트 그리드 1: 10억 미만 세부 구간 분포 & 월별 발주 추이 -->
+      <!-- 차트 그리드 1: 전체 세부 구간 분포 & 월별 발주 추이 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 gov-card p-4 sm:p-5 flex flex-col justify-between">
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-2">
             <div>
-              <h2 id="chart-monthly-title" class="gov-section-title">10억 미만 발주 추이 (1월 ~ 12월 시즌별 분석)</h2>
+              <h2 id="chart-monthly-title" class="gov-section-title">전체 발주 추이 (1월 ~ 12월 시즌별 분석)</h2>
               <p id="chart-monthly-subtitle" class="text-xs text-[#8b95a1] mt-0.5">월별 발주 건수(막대) 및 총 배정예산(선 그래프)</p>
             </div>
             <div class="flex items-center space-x-3 text-xs">
@@ -683,8 +706,8 @@
 
         <div class="gov-card p-4 sm:p-5 flex flex-col justify-between">
           <div class="mb-3 pb-2 border-b border-[#e5e8eb]">
-            <h2 class="gov-section-title">10억 미만 사업 분류 비중</h2>
-            <p class="text-xs text-[#8b95a1] mt-0.5">유지보수, 소규모 DB구축, SW기능보강, 연구</p>
+            <h2 class="gov-section-title">전체 사업 분류 비중</h2>
+            <p class="text-xs text-[#8b95a1] mt-0.5">유지보수, DB구축, SW구축, 디지털트윈, 연구</p>
           </div>
           <div class="relative h-56 sm:h-64 flex items-center justify-center">
             <canvas id="chart-under500-categories"></canvas>
@@ -693,14 +716,14 @@
         </div>
       </div>
 
-      <!-- 차트 그리드 2: 10억 미만 최다 발주 기초지자체 Top 10 & 계약방식 -->
+      <!-- 차트 그리드 2: 최다 발주 기초지자체 Top 10 & 계약방식 -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="gov-card p-4 sm:p-5">
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
             <div>
-              <h2 class="gov-section-title">10억 미만 최다 발주 지자체 Top 10</h2>
-              <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 활발히 발주하는 기초 시·군·구 순위</p>
+              <h2 class="gov-section-title">최다 발주 기관·지자체 Top 10</h2>
+              <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 활발히 발주하는 기관 및 지자체 순위</p>
             </div>
             <span
               class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주
@@ -715,7 +738,7 @@
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
             <div>
-              <h2 class="gov-section-title">10억 미만 계약 체결 방식</h2>
+              <h2 class="gov-section-title">전체 계약 체결 방식</h2>
               <p class="text-xs text-[#8b95a1] mt-0.5">수의계약(소액) vs 제한경쟁 vs 협상에 의한 계약</p>
             </div>
             <span
@@ -736,7 +759,7 @@
               <h2 class="gov-section-title">보유 업등록·면허 기반 과거 제한경쟁 적격 사업 분석</h2>
               <span id="badge-restricted-count"
                 class="px-2 py-0.5 text-[11px] font-bold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] rounded whitespace-nowrap">
-                제한경쟁 매칭 집계 (10억 미만)
+                제한경쟁 매칭 집계 (전체)
               </span>
             </div>
             <p class="text-xs text-[#6c757d] mt-1">
@@ -802,42 +825,42 @@
           <span class="text-xs font-bold text-[#071952] shrink-0">분석 대상 기간:</span>
           <span id="analytics-scope-badge"
             class="px-2.5 py-1 text-xs font-bold bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">3개년
-            종합 (2024~2026년 실측 380건 / 626.2억원)</span>
+            종합 (2024~2026년 실측 419건 / 1,978.2억원)</span>
         </div>
         <div
           class="inline-flex rounded p-1 bg-[#f1f3f5] border border-[#dee2e6] space-x-1 overflow-x-auto max-w-full no-scrollbar"
           role="group">
           <button onclick="setAnalyticsYear('all')" id="btn-ana-year-all"
             class="analytics-year-btn active px-3 py-1.5 text-xs font-bold text-[#1543a3] bg-white rounded shadow-xs transition-all whitespace-nowrap shrink-0">
-            3개년 종합 (380건)
+            3개년 종합 (419건)
           </button>
           <button onclick="setAnalyticsYear('2026')" id="btn-ana-year-2026"
             class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
-            2026년 (100건)
+            2026년 (109건)
           </button>
           <button onclick="setAnalyticsYear('2025')" id="btn-ana-year-2025"
             class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
-            2025년 (145건)
+            2025년 (156건)
           </button>
           <button onclick="setAnalyticsYear('2024')" id="btn-ana-year-2024"
             class="analytics-year-btn px-2.5 py-1.5 text-xs font-medium text-[#495057] hover:text-[#212529] rounded transition-all whitespace-nowrap shrink-0">
-            2024년 (135건)
+            2024년 (154건)
           </button>
         </div>
       </div>
 
-      <!-- 3개년(2024~2026) 연도별 10억 미만 조달시장 추이 비교 섹션 -->
+      <!-- 3개년(2024~2026) 연도별 전체 조달시장 추이 비교 섹션 -->
       <div class="gov-card p-4 sm:p-6 bg-white border border-[#dcdfe3]">
         <div
           class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-2">
           <div>
-            <h3 class="gov-section-title">3개년(2024~2026년) 10억 미만 조달시장 규모 추이</h3>
-            <p class="text-xs text-[#8b95a1] mt-0.5">2024년, 2025년, 2026년 연도별 10억 미만 공고 건수(건) 및 합산 예산(억원) 비교</p>
+            <h3 class="gov-section-title">3개년(2024~2026년) 전체 조달시장 규모 추이</h3>
+            <p class="text-xs text-[#8b95a1] mt-0.5">2024년, 2025년, 2026년 연도별 전체 공고 건수(건) 및 합산 예산(억원) 비교</p>
           </div>
           <div class="flex items-center space-x-3 text-xs">
             <span class="flex items-center space-x-1 text-[#4e5968]">
               <span class="w-3 h-3 bg-[#1543a3] rounded-xs"></span>
-              <span>10억 미만 건수 (건)</span>
+              <span>전체 공고 건수 (건)</span>
             </span>
             <span class="flex items-center space-x-1 text-[#4e5968]">
               <span class="w-3 h-1 bg-[#10b981]"></span>
@@ -850,23 +873,23 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">3개년 종합 합계</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">380건 <span
-                class="text-xs font-normal text-[#495057]">(626.2억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">419건 <span
+                class="text-xs font-normal text-[#495057]">(1,978.2억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2024년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">135건 <span
-                class="text-xs font-normal text-[#495057]">(212.0억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">154건 <span
+                class="text-xs font-normal text-[#495057]">(744.9억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2025년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">145건 <span
-                class="text-xs font-normal text-[#495057]">(234.3억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">156건 <span
+                class="text-xs font-normal text-[#495057]">(760.1억)</span></div>
           </div>
           <div class="p-2.5 sm:p-3 bg-[#f8f9fa] border border-[#e9ecef] rounded">
             <span class="text-[11px] text-[#6c757d] font-medium block whitespace-nowrap">2026년 실측</span>
-            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">100건 <span
-                class="text-xs font-normal text-[#495057]">(179.9억)</span></div>
+            <div class="text-sm sm:text-base font-bold text-[#071952] mt-0.5 whitespace-nowrap">109건 <span
+                class="text-xs font-normal text-[#495057]">(473.2억)</span></div>
           </div>
         </div>
 
@@ -875,13 +898,13 @@
         </div>
       </div>
 
-      <!-- 차트 1: 10억 미만 5대 예산 구간 종합 비교 -->
+      <!-- 차트 1: 전체 6대 예산 구간 종합 비교 -->
       <div class="gov-card p-5 sm:p-6">
         <div
           class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-2">
           <div>
-            <h3 class="gov-section-title">10억 미만 5대 예산 구간별 종합 비교 (건수 vs 총 예산)</h3>
-            <p class="text-xs text-[#8b95a1] mt-0.5">5천만 미만(초소액), 5천만~1억, 1억~3억, 3억~5억, 5억~10억 구간의 사업 수와 예산 규모 비교</p>
+            <h3 class="gov-section-title">6대 예산 구간별 종합 비교 (건수 vs 총 예산)</h3>
+            <p class="text-xs text-[#8b95a1] mt-0.5">5천만 미만, 5천만~1억, 1억~3억, 3억~5억, 5억~10억, 10억 이상 구간의 사업 수와 예산 규모 비교</p>
           </div>
           <div class="flex items-center space-x-3 text-xs">
             <span class="flex items-center space-x-1 text-[#4e5968]">
@@ -903,8 +926,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="gov-card p-5">
           <div class="mb-4 pb-2 border-b border-[#e5e8eb]">
-            <h3 class="gov-section-title">10억 미만 계약 방식 비중</h3>
-            <p class="text-xs text-[#8b95a1] mt-0.5">수의계약 및 제한경쟁 비중</p>
+            <h3 class="gov-section-title">전체 계약 방식 비중</h3>
+            <p class="text-xs text-[#8b95a1] mt-0.5">수의계약, 제한경쟁 및 일반경쟁 비중</p>
           </div>
           <div class="relative h-60 w-full">
             <canvas id="chart-contract-methods"></canvas>
@@ -914,8 +937,8 @@
 
         <div class="gov-card p-5">
           <div class="mb-4 pb-2 border-b border-[#e5e8eb]">
-            <h3 class="gov-section-title">10억 미만 수요기관 분포</h3>
-            <p class="text-xs text-[#8b95a1] mt-0.5">시·군·구 기초지자체 집중도</p>
+            <h3 class="gov-section-title">전체 수요기관 분포</h3>
+            <p class="text-xs text-[#8b95a1] mt-0.5">국가기관·공공기관·지자체 분포</p>
           </div>
           <div class="relative h-60 w-full">
             <canvas id="chart-org-types"></canvas>
@@ -924,13 +947,13 @@
         </div>
       </div>
 
-      <!-- 최다 발주 기초 시·군·구 지자체 순위 차트 -->
+      <!-- 최다 발주 기관·지자체 순위 차트 -->
       <div class="gov-card p-4 sm:p-6">
         <div
           class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-2 border-b border-[#e5e8eb] gap-1.5">
           <div>
-            <h3 class="gov-section-title">10억 미만 실속형 사업 최다 발주 지자체 순위</h3>
-            <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 가장 활발하게 발주한 기초 지자체(시·군·구) Top 10</p>
+            <h3 class="gov-section-title">전체 사업 최다 발주 기관·지자체 순위</h3>
+            <p class="text-xs text-[#8b95a1] mt-0.5">공간정보 사업을 가장 활발하게 발주한 기관 및 지자체 Top 10</p>
           </div>
           <span
             class="text-xs font-semibold px-2 py-0.5 bg-[#eef4ff] text-[#1543a3] rounded border border-[#cfdfff] whitespace-nowrap shrink-0 self-start sm:self-auto">발주
@@ -944,24 +967,24 @@
       <!-- 핵심 키워드 태그 목록 -->
       <div class="gov-card p-5 sm:p-6">
         <div class="mb-4 pb-2 border-b border-[#e5e8eb]">
-          <h3 class="gov-section-title">10억 미만 공고 주요 빈출 키워드 Top 15</h3>
+          <h3 class="gov-section-title">전체 공고 주요 빈출 키워드 Top 15</h3>
           <p class="text-xs text-[#8b95a1] mt-0.5">자주 요구되는 실무 과업 및 기술 스펙</p>
         </div>
         <div id="themes-cloud-container" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- 10억 미만 주요 수주 기업 및 실적 (민간 기업 전수 분석 & 공공기관 제외 필터) -->
+      <!-- 주요 수주 기업 및 실적 (민간 기업 전수 분석 & 공공기관 제외 필터) -->
       <div class="gov-card p-5 sm:p-6">
         <div
           class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-3 border-b border-[#e5e8eb] gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="gov-section-title">10억 미만 사업 주요 수주 기업 및 실적</h3>
+              <h3 class="gov-section-title">전체 사업 주요 수주 기업 및 실적</h3>
               <span id="winners-total-badge"
                 class="text-xs px-2.5 py-0.5 rounded font-semibold bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] shrink-0">민간
                 전수 집계</span>
             </div>
-            <p class="text-xs text-[#8b95a1] mt-0.5 break-keep">개찰 완료된 10억 미만 사업에서 가장 많은 수주를 기록한 민간 전문 기업 전수 목록 (공공기관·연구원
+            <p class="text-xs text-[#8b95a1] mt-0.5 break-keep">개찰 완료된 전체 사업에서 가장 많은 수주를 기록한 민간 전문 기업 전수 목록 (공공기관·연구원
               제외)</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1016,8 +1039,8 @@
                 <th class="py-2.5 px-3 text-center w-14 whitespace-nowrap">순위</th>
                 <th class="py-2.5 px-3 text-left w-52 whitespace-nowrap">수주 기업 / 컨소시엄</th>
                 <th class="py-2.5 px-3 text-center w-24 whitespace-nowrap">구분</th>
-                <th class="py-2.5 px-3 text-center w-28 whitespace-nowrap">10억미만 수주 건수</th>
-                <th class="py-2.5 px-3 text-right w-36 whitespace-nowrap">10억미만 총 수주금액</th>
+                <th class="py-2.5 px-3 text-center w-28 whitespace-nowrap">수주 건수</th>
+                <th class="py-2.5 px-3 text-right w-36 whitespace-nowrap">총 수주금액</th>
                 <th class="py-2.5 px-3 text-right w-44 whitespace-nowrap">전체 사업 실적 (합계)</th>
                 <th class="py-2.5 px-3 text-center w-36 whitespace-nowrap">수주 사업 내역</th>
               </tr>
@@ -1066,7 +1089,7 @@
       <div class="gov-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="gov-section-title">2024~2026년 조달청 공식 투찰·계약 데이터셋 복원</h3>
-          <p class="text-xs text-[#8b95a1] mt-0.5">조달청 나라장터 공식 3개년 실측 데이터(총 419건, 10억 미만 380건) 기반으로 원상복구합니다.</p>
+          <p class="text-xs text-[#8b95a1] mt-0.5">조달청 나라장터 공식 3개년 실측 데이터(총 419건, 전 구간) 기반으로 원상복구합니다.</p>
         </div>
         <button onclick="resetDefaultDataset()"
           class="px-4 py-2 bg-[#f1f3f5] hover:bg-[#dee2e6] text-[#333d4b] text-xs font-semibold rounded border border-[#ced4da] transition-colors shrink-0">
@@ -1083,10 +1106,10 @@
           <div class="text-xs sm:text-sm font-semibold text-[#4e5968] mb-2">3개년 계속사업군</div>
           <div class="flex items-baseline space-x-1">
             <span id="kpi-rec-total-count"
-              class="text-2xl sm:text-3xl font-extrabold text-[#1543a3] tracking-tight">41</span>
+              class="text-2xl sm:text-3xl font-extrabold text-[#1543a3] tracking-tight">48</span>
             <span class="text-xs sm:text-sm text-[#4e5968] font-semibold">개 군</span>
           </div>
-          <p id="kpi-rec-scope-desc" class="text-[11px] sm:text-xs text-[#8b95a1] mt-2">10억 미만 41건 / 전체 48건</p>
+          <p id="kpi-rec-scope-desc" class="text-[11px] sm:text-xs text-[#8b95a1] mt-2">전체 48건 (전 구간 통합)</p>
         </div>
 
         <div class="gov-card p-4 sm:p-5 border-t-2 border-t-[#00835f]">
@@ -1158,24 +1181,24 @@
 
       <!-- 계속사업 필터 툴바 & 검색바 -->
       <div class="gov-card p-4 sm:p-5 space-y-4">
-        <!-- 10억 미만 vs 전체 계속사업 원클릭 전환 탭 (모바일 최적화) -->
+        <!-- 전체 계속사업 vs 10억 미만 원클릭 전환 탭 (기본: 전체) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#e5e8eb]">
           <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
             <span class="text-xs font-bold text-[#071952] whitespace-nowrap shrink-0">분석 범위 선택:</span>
             <div class="grid grid-cols-2 gap-1 w-full sm:w-auto bg-[#f1f3f5] p-1 rounded border border-[#ced4da]">
-              <button id="btn-rec-mode-under500" onclick="setRecurringBudgetMode('under500')"
-                class="py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center">
-                10억 미만 (<span id="rec-btn-under500-count">41</span>건)
-              </button>
               <button id="btn-rec-mode-all" onclick="setRecurringBudgetMode('all')"
-                class="py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center">
+                class="py-2 px-2.5 rounded text-[11px] sm:text-xs font-bold transition-all shadow-xs bg-[#1543a3] text-white whitespace-nowrap text-center">
                 전체 계속사업 (<span id="rec-btn-all-count">48</span>건)
+              </button>
+              <button id="btn-rec-mode-under500" onclick="setRecurringBudgetMode('under500')"
+                class="py-2 px-2.5 rounded text-[11px] sm:text-xs font-medium text-[#495057] hover:text-[#212529] transition-all whitespace-nowrap text-center">
+                10억 미만 (<span id="rec-btn-under500-count">41</span>건)
               </button>
             </div>
           </div>
           <div id="rec-current-mode-badge"
             class="text-xs px-2.5 py-1 rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-            현재: <strong>10억 미만 계속사업 (41건)</strong> 표시 중
+            현재: <strong>전체 계속사업 (48건)</strong> 표시 중
           </div>
         </div>
 
@@ -1220,8 +1243,8 @@
             <label class="block text-[11px] font-semibold text-[#6c757d] mb-1">예산 규모 / 구간 필터</label>
             <select id="rec-select-tier" onchange="onRecurringTierChange()"
               class="w-full text-xs bg-white border border-[#ced4da] rounded px-3 py-2 text-[#495057] focus:outline-none focus:border-[#1543a3]">
-              <option value="10억 미만" selected>10억 미만 전체 (41건)</option>
-              <option value="전체">전체 예산 (10억 미만 + 10억 이상, 48건)</option>
+              <option value="전체" selected>전체 예산 (전 구간, 48건)</option>
+              <option value="10억 미만">10억 미만 전체 (41건)</option>
               <option value="5천만 미만">5천만 미만 (소액/체험)</option>
               <option value="5천만~1억">5천만 ~ 1억 (단위개선)</option>
               <option value="1억~3억">1억 ~ 3억 (중소기업 최적)</option>
@@ -1305,8 +1328,7 @@
             <span id="modal-stage-badge"
               class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">본공고</span>
             <span id="modal-tier-badge"
-              class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">10억
-              미만</span>
+              class="px-2 py-0.5 text-xs font-bold rounded bg-[#eef4ff] text-[#1543a3] border border-[#cfdfff] whitespace-nowrap shrink-0">예산구간</span>
             <span id="modal-category-badge"
               class="px-2 py-0.5 text-xs font-semibold rounded bg-[#f1f3f5] text-[#495057] border border-[#dee2e6] whitespace-nowrap shrink-0">시스템/SW구축</span>
             <span id="modal-contract-badge"
@@ -1539,8 +1561,8 @@
       <div class="space-y-3 text-xs sm:text-sm">
         <div class="bg-[#f8f9fa] p-3 rounded border border-[#dee2e6] text-[#4e5968] text-xs leading-relaxed space-y-1">
           <p class="font-bold text-[#071952]">실시간 연동 안내:</p>
-          <p>• 기본적으로 <strong>현재 접수 중인 공간정보 10억 미만 실시간 조달청 공고</strong>가 연계 탑재되어 있습니다.</p>
-          <p>• 공공데이터포털 <strong>일반 인증키(ServiceKey)</strong>를 통해 나라장터 서버에서 10억 미만 최신 공고를 지금 즉시 호출하여 갱신합니다.</p>
+          <p>• 기본적으로 <strong>예산 제한 없이 현재 접수 중인 공간정보 및 관련 분야 전체 실시간 조달청 공고</strong>가 연계 탑재되어 있습니다.</p>
+          <p>• 공공데이터포털 <strong>일반 인증키(ServiceKey)</strong>를 통해 나라장터 서버에서 전 구간 최신 공고를 지금 즉시 호출하여 갱신합니다.</p>
         </div>
 
         <div>
@@ -1555,7 +1577,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[11px] font-semibold text-[#6c757d] mb-1">검색 키워드 (쉼표 구분)</label>
-            <input type="text" id="input-openapi-keyword" value="공간정보, 도로대장, GIS, 지하시설물, 항공사진, 위성영상, 측량, 드론, BIM"
+            <input type="text" id="input-openapi-keyword" value="공간정보, 도로대장, GIS, 지하시설물, 항공사진, 위성영상, 측량, 드론, BIM, 디지털트윈, 국토이용, 지형도면, 기준점, 위치탐사, 지하공간, 지하정보, 부동산종합공부"
               class="w-full text-xs bg-white border border-[#ced4da] rounded px-3 py-2 text-[#212529]">
           </div>
           <div>

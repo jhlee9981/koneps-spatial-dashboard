@@ -1,6 +1,6 @@
 /**
  * 나라장터 공간정보 사업 데이터 분석 및 통계 집계 엔진
- * [3개년(2024, 2025, 2026) 통합 & 10억 미만 중점 분석 세그먼트]
+ * [3개년(2024, 2025, 2026) 전 구간 통합 분석 세그먼트]
  */
 
 /**
@@ -44,7 +44,7 @@ function calculateSingleSet(projects, scopeYear = 'all') {
   let totalSuccRateSum = 0;
   let succRateCount = 0;
 
-  // 10억 미만 전용 집계 변수
+  // 전체 구간 통합 집계 변수
   let under500Count = 0;
   let under500Budget = 0;
   let under100Count = 0; // 1억 미만 소액
@@ -54,8 +54,9 @@ function calculateSingleSet(projects, scopeYear = 'all') {
     { label: "5천만 미만", min: 0, max: 50000000, count: 0, budget: 0, desc: "초소액 / 수의계약 중심" },
     { label: "5천만 ~ 1억", min: 50000000, max: 100000000, count: 0, budget: 0, desc: "소액 입찰 / 기초 유지보수" },
     { label: "1억 ~ 3억", min: 100000000, max: 300000000, count: 0, budget: 0, desc: "지자체 표준 GIS 기능보강" },
-    { label: "3억 ~ 5억", min: 300000000, max: 500000000, count: 0, budget: 0, desc: "핵심 중소기업 타깃 프로젝트" },
-    { label: "5억 ~ 10억", min: 500000000, max: 1000000000, count: 0, budget: 0, desc: "중대형 공간정보·GIS 프로젝트" }
+    { label: "3억 ~ 5억", min: 300000000, max: 500000000, count: 0, budget: 0, desc: "중소기업 핵심 프로젝트" },
+    { label: "5억 ~ 10억", min: 500000000, max: 1000000000, count: 0, budget: 0, desc: "중대형 공간정보·GIS 프로젝트" },
+    { label: "10억 이상", min: 1000000000, max: Infinity, count: 0, budget: 0, desc: "대형 플랫폼·통합 구축 사업" }
   ];
 
   const monthMap = {};
@@ -100,14 +101,14 @@ function calculateSingleSet(projects, scopeYear = 'all') {
     const budget = Number(p.assignBdgtAmt) || 0;
     totalBudget += budget;
 
-    const isUnder500M = budget < 1000000000;
+    const isUnder500M = true; // 예산 구간 제한 없이 전체 사업 통합 집계
     if (isUnder500M) {
       under500Count += 1;
       under500Budget += budget;
       if (budget < 100000000) under100Count += 1;
       if (budget < 50000000) under50Count += 1;
 
-      // 10억 미만 세부 구간 집계
+      // 전체 세부 구간 집계
       for (const b of under500Buckets) {
         if (budget >= b.min && budget < b.max) {
           b.count += 1;
